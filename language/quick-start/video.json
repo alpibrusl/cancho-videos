@@ -11,7 +11,7 @@
  ],
  "human": {
   "title": "cancho quick start: see what a program can touch before you run it",
-  "description": "Install cancho, write a first program, run it, and ask the compiler what it can touch: files, network, other programs. Then try to hide something, and see it refused.\n\nInstall (Linux and macOS on Apple silicon; building needs clang 15 or newer):\ncurl -fsSL https://raw.githubusercontent.com/alpibrusl/cancho/main/scripts/install.sh | sh\n\nRecorded with cancho 0.1.2."
+  "description": "Install cancho, write a first program, run it, and ask the compiler what it can touch: files, network, other programs. Then try to hide something, and see it refused.\n\nInstall (Linux and macOS on Apple silicon; on Linux nothing else is needed):\ncurl -fsSL https://raw.githubusercontent.com/alpibrusl/cancho/main/scripts/install.sh | sh\n\nRecorded with cancho 0.1.2."
  },
  "terminal": {
   "title": "cancho quick start, in a real terminal",

@@ -24,7 +24,7 @@ fix.forEach(([a,b],i)=>{const t=25.4+i*6.6; s=scene(t,t+6.6); step(s,i+2,rules[i
 // accepted
 must(STEP('check fixed.cho').output.length===0&&STEP('check fixed.cho').exit===0&&STEP('run fixed.cho').output[0]==='total: 1549'&&STEP('authority fixed.cho').output.join()==='performs,    io_write','accepted');
 s=scene(45.2,58); step(s,5,'Accepted');
-term(s,'cancho check fixed.cho --std','<span class="d">nothing to say</span>',45.8,'left:100px;top:232px;width:1720px;font-size:40px;padding:26px 44px'); term(s,'cancho run fixed.cho --std','<span class="g">total: 1549</span>',48.4,'left:100px;top:422px;width:1720px;font-size:40px;padding:26px 44px');
+term(s,'cancho check fixed.cho --std','<span class="d">nothing to say</span>',45.8,'left:100px;top:232px;width:1720px;font-size:40px;padding:26px 44px'); term(s,STEP('run fixed.cho').command,'<span class="g">total: 1549</span>',48.4,'left:100px;top:422px;width:1720px;font-size:40px;padding:26px 44px');
 term(s,STEP('authority fixed.cho').command,'performs\n    <span class="g">io_write</span>',52,'left:100px;top:612px;width:1720px;font-size:40px;padding:26px 44px');
 cap(45.4,48.2,'Three lines changed. Nothing was written again from scratch.'); cap(48.4,51.8,'It runs, and the total is right.'); cap(52,57.8,'And after the fixes it still only touches the console.');
 s=scene(58,65.4); add('<div class="abs" style="left:180px;right:180px;top:230px;text-align:center;font-size:78px;font-weight:800;letter-spacing:-.04em;line-height:1.2">Repair the line.<br>Don’t rewrite the program.<div style="font-size:46px;color:var(--blue);margin-top:56px;letter-spacing:-.02em;font-weight:700">cancho agent-guidelines prints the one page an agent needs</div></div>',s);

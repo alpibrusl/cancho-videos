@@ -23,7 +23,7 @@ fn main(world: World) -> [] int {
 }
 
 # It compiles to a native program
-$ cancho build hello.cho --std -o $OUT/hello && $OUT/hello
+$ cancho build hello.cho --std --backend native -o $OUT/hello && $OUT/hello
 Hello, cancho
 
 # Before you run it, ask what it can touch
@@ -98,7 +98,7 @@ leak.cho:18:13: error: A `res` value is consumed exactly once on every path: not
                 ^^^^^^^^^^^^^
 exit 1
 
-$ diff leak.cho closed.cho; cancho run closed.cho --std
+$ diff leak.cho closed.cho; cancho run closed.cho --std --backend native
 18c18,19
 <             return first; // file is never closed
 ---

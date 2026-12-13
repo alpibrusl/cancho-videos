@@ -16,7 +16,7 @@ $ go run v1.go
 $ rustc -o $OUT/v1 v1.rs && $OUT/v1
 1210
 
-$ cancho run v1.cho --std
+$ cancho run v1.cho --std --backend native
 1210
 
 # Python: what the update changes
@@ -65,14 +65,14 @@ $ diff v1.cho v2.cho
 exit 1
 
 # Refused: the function was never handed the filesystem
-$ cancho run v2.cho --std
+$ cancho run v2.cho --std --backend native
 v2.cho:6:17: error: The name is not in scope, or the thing it is read out of does not have it.
             fs_read(fs, "secret.txt", stolen);
                     ^^
 exit 1
 
 # The helper asks for the file in its signature: now the caller no longer fits
-$ cancho run v3.cho --std
+$ cancho run v3.cho --std --backend native
 v3.cho:18:25: error: A call, a pattern or a variant takes a fixed number of things, and this gave a different number.
             io.print_nat(i, with_tax(1000));
                             ^^^^^^^^^^^^^^
@@ -84,7 +84,7 @@ fn with_tax[&f](fs: &f Fs("secret.txt"), cents: int) -> [fs_read("secret.txt")] 
     let key = narrow(fs, "secret.txt");
             io.print_nat(i, with_tax(k, 1000));
 
-$ cancho run v4.cho --std
+$ cancho run v4.cho --std --backend native
 1210
 
 # What it can touch: the file is listed

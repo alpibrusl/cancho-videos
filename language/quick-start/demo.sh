@@ -1,6 +1,6 @@
 #!/bin/sh
 # cancho quick start: every command of the video. Run it yourself: sh demo.sh
-# Needs curl and clang 15 or newer. Installs cancho 0.1.2 into a temporary home folder: yours is not touched.
+# Needs curl (on macOS, also Apple's command line tools). Installs cancho 0.1.2 into a temporary home folder: yours is not touched.
 cd "$(dirname "$0")" && . ../../kit/demo.sh
 HOME=$OUT/home; mkdir "$HOME"; PATH=$HOME/.local/bin:$PATH; export HOME PATH
 
@@ -9,7 +9,7 @@ run 'curl -fsSL https://raw.githubusercontent.com/alpibrusl/cancho/main/scripts/
 say 'A whole program'
 run 'cat greet.cho'
 say 'Run it'
-run 'cancho run greet.cho --std'
+run 'cancho run greet.cho --std --backend native'
 say 'Ask what it can touch, without running it'
 run 'cancho authority greet.cho --std'
 say 'Now claim that greet touches nothing'

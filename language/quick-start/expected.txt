@@ -27,7 +27,7 @@ fn main(world: World) -> [] int {
 }
 
 # Run it
-$ cancho run greet.cho --std
+$ cancho run greet.cho --std --backend native
 Hello, cancho
 
 # Ask what it can touch, without running it

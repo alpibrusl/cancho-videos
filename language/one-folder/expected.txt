@@ -40,7 +40,7 @@ $ grep -nE "^fn show|narrow|open_dir" show.cho
 42:    let one = narrow(fs, "reports");
 45:        match open_dir(f, "reports") {
 
-$ cancho build show.cho --std -o $OUT/show
+$ cancho build show.cho --std --backend native -o $OUT/show
 
 $ $OUT/show monday.txt
 Monday: 12 orders
