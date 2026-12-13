@@ -31,6 +31,7 @@ Each entry is two videos of the same commands: a short one for people, and the t
 | 6 | [Who said yes?](os/who-said-yes) An agent lends another one less than it has, and a file is followed back to the person | story | | made |
 | 7 | [Two boards, one answer](os/two-boards) An agent changes its own operating system, and another one checks it | story | | made |
 | 8 | [The bad kernel](os/bad-kernel) Everybody approved it, it crashed, and the old one came back | story | | made |
+| 9 | [Three ways to steal a yes](os/one-yes) A swapped file, a painted question, a yes used twice | story | | made |
 
 ## 3. Data: cancho-db, cancho-table
 

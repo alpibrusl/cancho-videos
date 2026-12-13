@@ -6,7 +6,7 @@ function screens(cast,from,to,rows=24){
     for(let i=0;i<data.length;){ const c=data[i];
       if(c==='\x1b'){ const m=/^\x1b\[([?0-9;]*)([A-Za-z])/.exec(data.slice(i)); if(!m)throw Error('escape at '+t); i+=m[0].length;
         if(m[2]==='m'){for(const n of (m[1]||'0').split(';'))st=n==='0'?'':st+' c'+n}
-        else if(m[2]==='J'&&m[1]==='2'){g=[[]];x=y=0} else if(m[2]==='H'&&!m[1]){x=y=0} else if(m[1]+m[2]==='?25l')cur=false; else if(m[1]+m[2]==='?25h')cur=true;
+        else if(m[2]==='J'&&m[1]==='2'){g=[[]];x=y=0} else if(m[2]==='H'&&!m[1]){x=y=0} else if(m[2]==='F'){y=Math.max(0,y-(+m[1]||1));x=0} else if(m[2]==='J'&&!m[1]){g.length=y+1;g[y].length=Math.min(x,g[y].length)} else if(m[1]+m[2]==='?25l')cur=false; else if(m[1]+m[2]==='?25h')cur=true;
         else throw Error('unknown escape '+JSON.stringify(m[0])+' at '+t); continue }
       const ch=String.fromCodePoint(data.codePointAt(i)); i+=ch.length;
       if(ch==='\n')nl(); else if(ch==='\r')x=0; else if(ch==='\t')x=Math.min(cols-1,(x>>3)+1<<3);

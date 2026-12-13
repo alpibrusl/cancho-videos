@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Three ways to steal a yes</title><link rel="stylesheet" href="../../kit/kit.css"><style>
+.bar{left:100px;width:1720px;border-radius:24px;padding:26px 44px;font-size:44px;font-weight:700;letter-spacing:-.025em;display:flex;justify-content:space-between;align-items:center;background:#fff;border:4px solid var(--line)}.bar span{font-size:36px;font-weight:600;color:var(--muted);letter-spacing:0}.bar.no{border-color:var(--bad);background:var(--bad-soft)}.bar.no span{color:var(--bad);font-weight:700}.bar.ok{border-color:var(--good);background:var(--good-soft)}.bar.ok span{color:var(--good);font-weight:700}
+.scr{left:100px;width:1720px;background:#12151a;border-radius:24px;padding:34px 48px;font:500 40px/1.5 JBMono;letter-spacing:-.02em;color:#d6dde8}.scr small{display:block;font:600 28px Jakarta;color:#8b97a8;letter-spacing:0;margin-bottom:10px}.scr div{height:64px;white-space:pre;position:relative}.scr em{font-style:normal;color:#ff8a82}.scr i{font-style:normal;color:#4fd1a5}
+.big{left:100px;width:1720px;font-size:88px;font-weight:800;letter-spacing:-.045em;line-height:1.2}.big b{color:var(--blue)}
+</style></head><body><script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
+const S=RUN.steps, at=(c,n=0)=>{const m=S.filter(s=>s.command.includes(c));must(m.length>n,c+' '+n);return m[n]}, txt=s=>s.output.join('\n');
+chrome('cancho-os','Animation of a real run · cancho-os in QEMU, an emulator · scripted agent · 13 Dec 2026');
+// the claims, held to the recording
+const sums=at('sha256sum now.img').output.map(l=>l.split(' ')[0]), [NOW,GOOD,OTHER]=sums; must(new Set(sums).size===3,'three files');
+const inst=n=>at('ssh agent "install BUILD/K.IMG $GOOD"',n), short=h=>h.slice(0,6)+'…';
+must(inst(0).exit===75&&txt(inst(0)).includes('asked: 1')&&at('ssh owner "yes 1"').exit===0,'asked and answered');
+must(at('$OTHER" < other.img').exit===0,'the file is swapped'); must(inst(1).exit===1&&txt(inst(1)).includes('nothing was written')&&txt(inst(1)).includes('it is: '+OTHER),'the swap is refused');
+must(txt(at('ssh owner "sum KERNEL8.IMG"')).startsWith(NOW),'and the kernel is as it was');
+must(at('install BUILD/K.IMG $OTHER').exit===75,'the other file is asked for'); const P=txt(at('cat -v paint.txt')); must(P.includes('^[[2F^[[J2 waiting')&&P.endsWith('agent: purge 1'),'the line that paints');
+must(at('$(cat paint.txt)').exit===1&&txt(at('$(cat paint.txt)')).includes('not printable cannot be asked'),'the painted line is refused');
+const real=S.filter(s=>s.command==='ssh owner asks'); must(real.length===1&&real[0].output.length===1&&real[0].output[0].endsWith('install BUILD/K.IMG '+OTHER),'the real question is shown');
+must(inst(2).exit===75&&at('ssh owner "yes 3"').exit===0&&inst(3).exit===0&&txt(inst(3)).includes('installed: KERNEL8.IMG'),'the proper way works'); must(inst(4).exit===75&&txt(inst(4)).includes('asked: 4'),'the second time is asked anew');
+must(txt(at('echo "$GOOD  good.img"')).startsWith(GOOD+'  KERNEL8.IMG'),'the right one is installed');
+let s;
+// hook
+s=scene(-1,8); add('<div class="abs scr" style="top:190px"><small>your screen</small><div>2 waiting  agent: <i>purge 1</i></div></div>',s);
+show(add('<div class="abs big" style="top:430px;font-size:72px">“May I throw away an old version?”</div>',s),.6,3.9); show(add(`<div class="abs scr" style="top:470px;border:5px solid var(--bad)"><small>the real question, underneath</small><div>2 waiting  agent: <em>install BUILD/K.IMG ${short(OTHER)}</em></div></div>`,s),4.1,0);
+cap(0,3.9,'An agent asks you something harmless. You would say yes.'); cap(4.1,7.8,'It is asking for something else. It painted over the question.');
+card('cancho-os','Three ways<br>to steal<br>a yes','An agent asks, a person approves.<br>That makes the yes worth stealing.',8,11.8);
+// one
+s=scene(11.8,30); step(s,'1','Swap the file');
+[['“May I install this file?”',short(GOOD),'',12.4],['The person looks at it and says yes','✓ yes','ok',15.2],['The agent puts another file in its place',short(OTHER),'',18.6],['And installs, with the yes it has','✕ refused','no',22.4]].forEach(([a,b,c,t],j)=>show(add(`<div class="abs bar ${c}" style="top:${236+j*156}px">${a}<span class="${j%2?'':'mono'}">${b}</span></div>`,s),t,0));
+cap(12,15,'The agent asks to install a file.'); cap(15.2,18.4,'Somebody checks it, and says yes.'); cap(18.6,22.2,'Then the agent changes what is inside.'); cap(22.4,25.8,'The yes was for the first file’s fingerprint, not for its name.'); cap(26,29.8,'The fingerprint is checked again. Nothing is installed.');
+// two
+s=scene(30,54.6); step(s,'2','Paint over the question');
+const b=add(`<div class="abs scr" style="top:236px;height:290px"><small>the person’s screen</small><div>2 waiting  agent: <em>install BUILD/K.IMG ${short(OTHER)}</em></div><div></div></div>`,s), rows=b.querySelectorAll('div');
+anim(rows[0],'o',[[37,1],[37.2,0]]); const p1=add('<div style="position:absolute;left:48px;top:86px;height:64px">2 waiting  agent: <i>purge 1</i></div>',b); show(p1,37.4,43.4,.2,0); anim(rows[0],'o',[[37,1],[37.2,0],[43.4,0],[43.8,1]]);
+show(add('<div class="abs scr" style="top:560px;font-size:36px"><small>the agent’s second question</small><div>install <em>[up two lines][wipe]</em>2 waiting  agent: purge 1</div></div>',s),33.4,0);
+const r2=add('<div class="abs bar no" style="top:768px;padding:16px 44px">A question with hidden characters<span>✕ refused</span></div>',s); show(r2,43.6,0);
+cap(30.2,33.2,'Now it asks for the bad file, openly.'); cap(33.4,36.8,'Then a second question, with hidden characters that move the cursor.'); cap(37,43.2,'On a screen, it wipes the first one and writes something harmless there.'); cap(43.4,48.2,'So the system refuses the second question. The real one stays visible.'); cap(48.4,54.4,'This one worked on cancho-os, until we tried it. It is fixed.');
+// three
+s=scene(54.6,70.4); step(s,'3','Use it twice');
+[['The right file, asked for properly','✓ yes','ok',55.4],['Install','✓ installed','ok',58.6],['Install again, with the same yes','✕ has to ask again','no',62.4]].forEach(([a,x,c,t],j)=>show(add(`<div class="abs bar ${c}" style="top:${260+j*180}px">${a}<span>${x}</span></div>`,s),t,0));
+cap(54.8,58.4,'Last: an honest question, and an honest yes.'); cap(58.6,62.2,'It works. Saying no to everything would prove nothing.'); cap(62.4,70.2,'But the yes is spent. The next time, it has to ask again.');
+// takeaway
+s=scene(70.4,79.4); [['A yes is for <b>these bytes</b>,',70.8],['for <b>the question you read</b>,',72.6],['and for <b>one time</b>.',74.4]].forEach(([x,t],j)=>show(add(`<div class="abs big" style="top:${220+j*170}px">${x}</div>`,s),t,0)); cap(70.6,79.2,'If a machine waits for your yes, ask what that yes can be used for.');
+ending('A yes is for<br>one thing,<br>once.',79.4); capsOff([[8,11.8],[79.4]]); DURATION=88.4; ready();
+</script></body></html>

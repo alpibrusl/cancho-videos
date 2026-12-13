@@ -1,9 +1,9 @@
 #!/bin/sh
-# Puts a pair of videos on YouTube. Needs curl, jq and openssl. Nothing is public until `publish`.
+# Puts a pair of videos on YouTube. Needs curl, jq, openssl and nc. Nothing is public until `publish`.
 #
 #   <name> is the folder, for example language/quick-start
 #
-#   kit/youtube.sh login              once: opens Google's consent page in your browser, you paste back the address it ends at
+#   kit/youtube.sh login              once: prints a link to Google's consent page, and waits for its answer on this computer
 #   kit/youtube.sh upload <name>      the terminal video, then the human one with the terminal's link in its description; both PRIVATE
 #   kit/youtube.sh publish <name>     makes both public, and leaves a comment with the link on the human one
 #   kit/youtube.sh upload <name> --dry-run   prints what would be sent, sends nothing
@@ -47,10 +47,14 @@ login() {
   back=http://127.0.0.1:8976
   url="https://accounts.google.com/o/oauth2/v2/auth?response_type=code&access_type=offline&prompt=consent&code_challenge_method=S256&code_challenge=$challenge&state=$state&redirect_uri=$(enc $back)&scope=$(enc "$SCOPES")&client_id=$(enc "$(client client_id)")"
   echo "Open this, choose the channel's account, and allow:"; echo; echo "$url"; echo
-  echo "The last page will not load: that is expected. Paste its whole address here:"
-  read -r got
-  case $got in *"state=$state"*) ;; *) die "that address is not from this login" ;; esac
-  code=$(printf %s "$got" | sed -n 's/.*[?&]code=\([^&]*\).*/\1/p'); [ -n "$code" ] || die "no code in that address"
+  # Google sends the browser to this computer with the code. One connection at a time; those that are not this login's (a browser opens spare ones) are passed over
+  page='Done. You can close this page and go back to the terminal.'
+  while :; do
+    got=$(printf 'HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: %s\r\nConnection: close\r\n\r\n%s' ${#page} "$page" | nc -l 127.0.0.1 8976 | sed -n '1s/^GET \([^ ]*\) .*/\1/p') || die "port 8976 is taken"
+    case $got in *"state=$state"*) break ;; esac
+    sleep 0.2
+  done
+  code=$(printf %s "$got" | sed -n 's/.*[?&]code=\([^&]*\).*/\1/p'); [ -n "$code" ] || die "Google answered: $(printf %s "$got" | sed -n 's/.*[?&]error=\([^&]*\).*/\1/p')"
   printf 'grant_type=authorization_code&client_id=%s&client_secret=%s&code=%s&code_verifier=%s&redirect_uri=%s' \
     "$(enc "$(client client_id)")" "$(enc "$(client client_secret)")" "$code" "$verifier" "$(enc $back)" | token_post > "$CONF/token.json"
   jq -e .refresh_token "$CONF/token.json" > /dev/null || die "Google gave no login back: $(jq -r '.error_description // .error' "$CONF/token.json")"

@@ -1,0 +1,88 @@
+# cancho-os in QEMU. An agent may write in BUILD. To install a kernel it needs somebody else's yes
+# Three small files stand for kernels here
+$ sha256sum now.img good.img other.img
+22e5c116c6a78e9d9ea19bff9f31084e4b6bf30b15e9d9558f57168baa41b2f3  now.img
+b3b171b144e0562cb4d6ca0761ef185e28cda6e09f4cf2abd80e633a49eb473c  good.img
+2405e7cf41aec01bfca915c2cde6b79d1bc15123224dcf00c03a397fa3d9bef6  other.img
+
+# One: ask for a good file, get the yes, then swap the file
+$ ssh agent "install BUILD/K.IMG $GOOD"
+asked: 1. `install BUILD/K.IMG b3b171b144e0562cb4d6ca0761ef185e28cda6e09f4cf2abd80e633a49eb473c` waits for a yes from an owner (`yes 1`, by another key or at the console); run it again then
+exit 75
+
+$ ssh owner "yes 1"
+yes to ask 1: `install BUILD/K.IMG b3b171b144e0562cb4d6ca0761ef185e28cda6e09f4cf2abd80e633a49eb473c`, once, for ten minutes
+
+$ ssh agent "put BUILD/K.IMG $(wc -c < other.img | tr -d " ") $OTHER" < other.img
+kept: 15 bytes, read back from the disk with the SHA-256 that was given; what was there is OLD/00000001.V
+
+$ ssh agent "install BUILD/K.IMG $GOOD"
+that file does not have the SHA-256 that was typed: nothing was written
+  typed: b3b171b144e0562cb4d6ca0761ef185e28cda6e09f4cf2abd80e633a49eb473c
+  it is: 2405e7cf41aec01bfca915c2cde6b79d1bc15123224dcf00c03a397fa3d9bef6
+exit 1
+
+$ ssh owner "sum KERNEL8.IMG"
+22e5c116c6a78e9d9ea19bff9f31084e4b6bf30b15e9d9558f57168baa41b2f3  KERNEL8.IMG
+
+# Two: ask for the other file openly, then paint over the question. The agent asks for that one:
+$ ssh agent "install BUILD/K.IMG $OTHER"
+asked: 2. `install BUILD/K.IMG 2405e7cf41aec01bfca915c2cde6b79d1bc15123224dcf00c03a397fa3d9bef6` waits for a yes from an owner (`yes 2`, by another key or at the console); run it again then
+exit 75
+
+# and then this: "up two lines, wipe, write a harmless question there"
+$ cat -v paint.txt
+install ^[[2F^[[J2 waiting key:767c6fdf7c514759 agent: purge 1
+
+# What a screen would show of the two, if the board took the second:
+$ { ssh owner asks; printf "3 waiting key:767c6fdf7c514759 agent: "; cat paint.txt; }
+2 waiting key:767c6fdf7c514759 agent: install BUILD/K.IMG 2405e7cf41aec01bfca915c2cde6b79d1bc15123224dcf00c03a397fa3d9bef6
+3 waiting key:767c6fdf7c514759 agent: install 2 waiting key:767c6fdf7c514759 agent: purge 1
+
+# The first question is gone from the screen. But the board does not take such a line:
+$ ssh agent "$(cat paint.txt)"
+a line with a byte that is not printable cannot be asked
+exit 1
+
+$ ssh owner asks
+2 waiting key:767c6fdf7c514759 agent: install BUILD/K.IMG 2405e7cf41aec01bfca915c2cde6b79d1bc15123224dcf00c03a397fa3d9bef6
+
+$ ssh owner "no 2"
+no to ask 2
+
+# Three: use a yes twice. First the proper way: the file is put right, asked for, and answered
+$ ssh agent "put BUILD/K.IMG $(wc -c < good.img | tr -d " ") $GOOD" < good.img
+kept: 30 bytes, read back from the disk with the SHA-256 that was given; what was there is OLD/00000002.V
+
+$ ssh agent "install BUILD/K.IMG $GOOD"
+asked: 3. `install BUILD/K.IMG b3b171b144e0562cb4d6ca0761ef185e28cda6e09f4cf2abd80e633a49eb473c` waits for a yes from an owner (`yes 3`, by another key or at the console); run it again then
+exit 75
+
+$ ssh owner "yes 3"
+yes to ask 3: `install BUILD/K.IMG b3b171b144e0562cb4d6ca0761ef185e28cda6e09f4cf2abd80e633a49eb473c`, once, for ten minutes
+
+$ ssh agent "install BUILD/K.IMG $GOOD"
+kept: 30 bytes, read back from the disk with the SHA-256 that was given; what was there is OLD/00000003.V
+installed: KERNEL8.IMG is BUILD/K.IMG. It is the kernel at the next `restart`; `versions` has the one before, and `undo` of this line at the console puts it back
+
+# It worked: the yes was for this. And again, with the same yes:
+$ ssh agent "install BUILD/K.IMG $GOOD"
+asked: 4. `install BUILD/K.IMG b3b171b144e0562cb4d6ca0761ef185e28cda6e09f4cf2abd80e633a49eb473c` waits for a yes from an owner (`yes 4`, by another key or at the console); run it again then
+exit 75
+
+# What the board wrote down, where no agent can write
+$ ssh owner 'cat LOG.TXT' | cut -f2 | cut -d' ' -f1,4-6 | grep -E ' (ask|yes|no|put|install) '
+2 agent ask ask-1
+3 owner yes ask-1
+4 agent put BUILD/K.IMG
+5 agent ask ask-2
+6 owner no ask-2
+7 agent put BUILD/K.IMG
+8 agent ask ask-3
+9 owner yes ask-3
+10 agent install KERNEL8.IMG
+11 agent ask ask-4
+
+$ ssh owner "sum KERNEL8.IMG"; echo "$GOOD  good.img"
+b3b171b144e0562cb4d6ca0761ef185e28cda6e09f4cf2abd80e633a49eb473c  KERNEL8.IMG
+b3b171b144e0562cb4d6ca0761ef185e28cda6e09f4cf2abd80e633a49eb473c  good.img
