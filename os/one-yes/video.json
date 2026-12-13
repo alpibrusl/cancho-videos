@@ -1,0 +1,27 @@
+{
+ "name": "cancho-os",
+ "tags": [
+  "cancho",
+  "cancho-os",
+  "AI agents",
+  "AI security",
+  "human in the loop",
+  "terminal escape codes",
+  "approval",
+  "operating system"
+ ],
+ "human": {
+  "title": "Three ways to steal a yes from a human",
+  "description": "Agents ask, and a person says yes. So a hostile agent does not need your password: it needs your yes. Three ways to take it: swap the file after you approved it, paint a harmless question over the real one on your screen, or use the same yes twice. cancho-os refuses all three, and the same install done properly works.\n\nThe second one worked on cancho-os until we tried it. It was found and fixed on the day of this recording.\n\nAnimation of a real run of cancho-os in QEMU, an emulator, on 13 December 2026. The hostile agent is a script, and small files stand for the kernels it wants to install. Run it yourself: demo-yes.sh in github.com/alpibrusl/cancho-os."
+ },
+ "terminal": {
+  "title": "Three ways to steal a yes, in a real terminal (cancho-os in QEMU)",
+  "description": "Every command behind \"Three ways to steal a yes from a human\", in real time: the swapped file, the painted question, the yes used twice, the same install done properly, and the system's own record.\n\nRecorded with cancho-os in QEMU, an emulator, on macOS, 13 December 2026. The script is demo-yes.sh in github.com/alpibrusl/cancho-os.",
+  "h1": "Three ways to<br>steal a yes:<br>the proof",
+  "p": "Every command, in a real terminal",
+  "tag": "Terminal recording · real time · cancho-os in QEMU · scripted agent · 13 Dec 2026",
+  "picture": 53,
+  "run": "./demo-yes.sh",
+  "code": "github.com/alpibrusl/cancho-os"
+ }
+}
