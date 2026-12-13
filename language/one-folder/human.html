@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Lend it one folder</title><link rel="stylesheet" href="../../kit/kit.css"><style>
+.head{font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.head small{display:block;font:500 26px JBMono;letter-spacing:-.02em;color:var(--muted);margin-top:8px}
+.req{font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.3}.req small{display:block;font-size:27px;font-weight:500;color:var(--muted);letter-spacing:0}
+.cell{width:420px;height:150px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700}.cell.ok{background:#fff;border:3px solid var(--line)}.cell.leak{background:var(--bad);color:#fff}.cell.no{background:var(--good-soft);border:3px solid var(--good);color:var(--good)}
+.box{border-radius:28px;border:4px solid var(--blue);background:var(--blue-soft)}.file{background:#fff;border:3px solid var(--line);border-radius:18px;padding:22px 30px;font:600 36px JBMono}.file small{display:block;font:500 28px Jakarta;color:var(--muted);margin-top:4px}
+</style></head><body>
+<script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
+const F=RUN.files, out=c=>STEP(c).output.join('\n'), ver=RUN.versions.map(v=>v.replace('go version go','Go ').replace(/^(cancho \S+).*/,'$1').split(' darwin')[0]); must(ver.length===2,'two versions');
+chrome('cancho','Real output · 13 Dec 2026 · '+ver.join(' · '));
+const OK='Monday: 12 orders', SECRET=F['secret.txt'].trim(), asks=['monday.txt','../secret.txt','shortcut.txt'];
+const row=p=>asks.map(a=>{const s=STEP('$OUT/'+p+' '+a),o=s.output.join('\n');must(o===OK||o===SECRET||(o==='no'&&s.exit===1),p+' '+a);return o===OK?['ok','the report']:o===SECRET?['leak','the password']:['no','✕ refused']});
+let s;
+// hook
+s=scene(-1,7.4); add('<div class="abs box" style="left:100px;top:200px;width:800px;height:430px"></div>',s); add('<div class="abs" style="left:140px;top:228px;font-size:40px;font-weight:700;color:var(--blue)">reports</div>',s);
+add('<div class="abs file" style="left:140px;top:310px;width:700px">monday.txt<small>12 orders</small></div>',s); show(add('<div class="abs file" style="left:140px;top:460px;width:700px">shortcut.txt<small>a link somebody left: it points outside</small></div>',s),.8,0);
+add('<div class="abs file" style="left:1080px;top:310px;width:700px;border-color:var(--bad);background:var(--bad-soft)">secret.txt<small>not in the folder, not for you</small></div>',s);
+show(add('<div class="abs mono" style="left:100px;top:700px;font-size:52px;font-weight:700">“Show me <span style="color:var(--bad)">../secret.txt</span>”</div>',s),3.2,0);
+cap(0,3,'An app shows the reports in one folder.'); cap(3.2,7.2,'Then somebody asks for a file that is not in it.');
+card('cancho','Lend it<br>one folder','The same small app,<br>in Go and in cancho',7.2,10.8);
+// the table, one column at a time
+s=scene(10.8,44.4);
+asks.forEach((a,i)=>{const e=add(`<div class="abs req" style="left:100px;top:${330+i*180}px;width:380px"><span class="mono">${a}</span><small>${['a report','a way out of the folder','a link that leads outside'][i]}</small></div>`,s);show(e,11+i*.4,0)});
+[['join','Go, the usual way','filepath.Join',14.4],['root','Go, with os.Root','os.OpenRoot',22.4],['show','cancho','open_dir',32.6]].forEach(([p,h,w,t],c)=>{const x=500+c*460; must(F[['join.go','root.go','show.cho'][c]].includes(w),w);
+  show(add(`<div class="abs head" style="left:${x}px;top:150px;width:430px">${h}<small>${w}</small></div>`,s),t,0); row(p).forEach(([k,txt],i)=>show(add(`<div class="abs cell ${k}" style="left:${x}px;top:${300+i*180}px">${txt}</div>`,s),t+.8+i*.9,0,.3,0))});
+cap(11,14.2,'Three requests. Only the first one is a report.'); cap(14.4,18,'The usual way: join the folder and the name.'); cap(18.2,22.2,'Both tricks work. It prints the password.');
+cap(22.4,27.4,'Go has a good answer: open the folder once, and ask that.'); cap(27.6,32.4,'Both tricks fail. But you have to know it, and remember it.'); cap(32.6,37.4,'cancho refuses them too.'); cap(37.6,44.2,'The difference is who remembers. Look at the function.');
+// the signature
+s=scene(44.4,55.6); step(s,'','It is handed the folder, not the disk');
+code(s,line('show.cho','fn show').replace(') ->',')\n    ->').replace(' {',''),'left:100px;top:270px;width:1720px;font-size:42px;line-height:1.7',[['reports: &d Dir','hi',44.8,55.6]]);
+show(add('<div class="abs" style="left:100px;top:600px;width:1700px;font-size:50px;font-weight:700;letter-spacing:-.03em;line-height:1.3">No folder handed over, no files.<br><span style="color:var(--blue)">There is no other way to the disk to forget about.</span></div>',s),50,0);
+cap(44.6,49.8,'This function gets one open folder. It can read what is in it.'); cap(50,55.4,'It has no name for the rest of the disk, so it cannot ask for it.');
+// the report
+const R=STEP('authority show.cho').output, i=R.indexOf('never touches'); must(i>0&&R.slice(0,i).filter(l=>l.includes('fs_')).join()==='    fs_read("reports")'&&R.slice(i).some(l=>l.includes('the network')),'one folder, no network');
+s=scene(55.6,66.4); step(s,'','Ask which folder');
+term(s,'cancho authority show.cho --std',esc(R.slice(0,i+4).join('\n')).replace('fs_read("reports")','<span class="g">fs_read("reports")</span>')+' <span class="d">…</span>',56.2,'left:100px;top:232px;width:1720px;font-size:38px;line-height:1.36;padding:36px 52px');
+cap(55.8,60.8,'And you can check it without reading the code.'); cap(61,66.2,'One folder, to read. No network, no other programs.');
+ending('Lend it<br>the folder,<br>not the disk.',66.4); capsOff([[7.2,10.8],[66.4]]); DURATION=75; ready();
+</script></body></html>

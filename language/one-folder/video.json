@@ -1,0 +1,25 @@
+{
+ "name": "cancho",
+ "tags": [
+  "cancho",
+  "programming language",
+  "Go",
+  "path traversal",
+  "symlink",
+  "capabilities",
+  "security",
+  "os.Root"
+ ],
+ "human": {
+  "title": "Lend a program one folder, not the disk (Go and cancho)",
+  "description": "An app shows reports from one folder, and somebody asks for ../secret.txt. The same small app in Go the usual way, in Go with os.Root, and in cancho: which ones print the password?\n\nGo's os.Root refuses both tricks too, and it is the right way to do this in Go. In cancho the function is handed the folder and has no other way to the disk, and the compiler can tell you which folder it is.\n\nRecorded with cancho 0.1.2 and Go 1.27.4."
+ },
+ "terminal": {
+  "title": "Lend it one folder, in a real terminal (Go and cancho)",
+  "description": "Every command behind \"Lend it one folder\", in real time: three requests, asked of three programs.\n\nRecorded on macOS, 13 December 2026.",
+  "h1": "Lend it one<br>folder: the proof",
+  "p": "Every command, in a real terminal",
+  "tag": "Terminal recording · real time · 13 Dec 2026",
+  "picture": 52
+ }
+}

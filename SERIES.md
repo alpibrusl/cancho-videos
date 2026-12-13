@@ -11,9 +11,9 @@ Each entry is two videos of the same commands: a short one for people, and the t
 | 1 | [What is cancho?](language/what-is-cancho) What, why, and two questions asked of four languages | intro | C, Go, Rust | made |
 | 2 | [Quick start](language/quick-start) Install, write, run, ask what it can touch | quick start | | made |
 | 3 | [The hidden read](language/hidden-read) A dependency's update also reads your secrets | side by side | Python, Go, Rust | made |
-| 4 | Lend it one folder: a program that can read one place and no other | how to | Go, Rust | next |
-| 5 | Errors an agent can fix: refused, read as data, repaired, accepted | how to | Rust | next |
-| 6 | A number too big, an index too far: what happens | side by side | C, Go, Rust | planned |
+| 4 | [Lend it one folder](language/one-folder) Somebody asks for `../secret.txt` | side by side | Go, twice: the usual way and `os.Root` | made |
+| 5 | [Errors an agent can fix](language/fix-by-rule) Three mistakes, one answer, three small changes | how to | | made |
+| 6 | A number too big, an index too far: what happens | side by side | C, Go, Rust | next |
 | 7 | A dependency is a hash: pin it, change it, see it caught | how to | Go, npm | planned |
 | 8 | How fast is it? The same algorithms, the same checks | side by side | C, Rust | planned |
 | 9 | From source to program with no LLVM: the native backend | story | | planned |

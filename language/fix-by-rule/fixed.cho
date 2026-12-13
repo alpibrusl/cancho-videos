@@ -1,0 +1,37 @@
+import std.io;
+
+// Adds up the prices, in cents.
+fn total[&p](prices: &p [int]) -> [] int {
+    var sum = 0;
+    var i = 0;
+    while i < len(prices) {
+        sum = sum + prices[i];
+        i = i + 1;
+    }
+    return sum;
+}
+
+fn report[&i](io: &!i Io, cents: int) -> [io_write] int {
+    io.write_all(io, "total: ");
+    io.print_nat(io, cents);
+    return io.write_all(io, "\n");
+}
+
+fn main(world: World) -> [] int {
+    let Split { io, ffi, fs, heap, args } = split(world);
+    release(ffi);
+    release(fs);
+    release(heap);
+    release(args);
+    region r {
+        let prices = alloc_slice[r](3, 0);
+        prices[0] = 250;
+        prices[1] = 1200;
+        prices[2] = 99;
+        borrow mut io as &!i in {
+            report(i, total(prices));
+        }
+    }
+    release(io);
+    return 0;
+}
