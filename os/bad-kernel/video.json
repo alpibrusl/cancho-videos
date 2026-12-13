@@ -1,0 +1,29 @@
+{
+ "name": "cancho-os",
+ "tags": [
+  "cancho",
+  "cancho-os",
+  "AI agents",
+  "operating system",
+  "kernel",
+  "recovery",
+  "Raspberry Pi"
+ ],
+ "human": {
+  "title": "Everyone approved it. Then the operating system crashed.",
+  "description": "A mistake goes into an operating system, on purpose. Two computers build it and get the same file. A second AI agent says yes. The new system starts, is asked its first question, and crashes. The computer goes back to the old one by itself.\n\nA new system in cancho-os starts once, on trial. It is kept only if it comes up and answers.\n\nAnimation of a real run on a Raspberry Pi 4 and a Raspberry Pi 5, 13 December 2026. The mistake was ours, not the agents'."
+ },
+ "terminal": {
+  "title": "The bad kernel, in a real terminal (cancho-os on a Raspberry Pi 4 and a Pi 5)",
+  "description": "Every command behind \"Everyone approved it. Then the operating system crashed\": the mistake, the two builds, the yes, and the Raspberry Pi 4's own record of trying the new system and going back.\n\nRecorded over SSH on a Raspberry Pi 4 and a Raspberry Pi 5 on 13 December 2026. Two waits are cut to seven seconds, where the screen says so: the boards compiling (9 min 45 s and 6 min 49 s) and the Pi 4 restarting.",
+  "h1": "The bad kernel:<br>the proof",
+  "p": "Every command, on a real<br>Raspberry Pi 4 and Pi 5",
+  "tag": "Terminal recording · 2 waits cut, marked · Raspberry Pi 4 and Pi 5 · 13 Dec 2026",
+  "width": 100,
+  "picture": 144,
+  "from": 274.6,
+  "to": 429.0,
+  "run": "./demo-a.sh",
+  "code": "github.com/alpibrusl/cancho-os"
+ }
+}

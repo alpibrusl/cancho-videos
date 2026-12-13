@@ -1,0 +1,103 @@
+# The owner lends A4, for eight hours: read the kernel's source, write one file of it, write what a build makes, reach the model.
+$ token --op append --to "$(cat a4.pub)" --scope '*' --until 1797183576250 --seed-in '16:FILMA/*' '17:FILMA/SRC/SHELL.CHO' '17:FILMA/BUILD/*' '29:192.168.1.128:11434' < owner | jq -r 'select(.token).token' > a4.token
+$ ssh owner.pi4 'lend --stdin' < a4.token
+lent: key:a9991f902823275c may log in, and is lent 4; id 08f3d9c947660a9d7af2d7bd69f147e3b4b93cba1a42a4f036049e3dd4a67c44
+
+# A5 may build the same on the Pi 5. On the Pi 4 it may read that one file, and answer who asks to install from one folder (26).
+$ token --op append --to "$(cat a5.pub)" --scope '*' --until 1797183576250 --seed-in '16:FILMA/*' '17:FILMA/SRC/SHELL.CHO' '17:FILMA/BUILD/*' '29:api.mistral.ai:443' < owner | jq -r 'select(.token).token' > a5.token
+$ ssh owner.pi5 'lend --stdin' < a5.token
+lent: key:6604997bb7afe9a4 may log in, and is lent 4; id 1002778e2bd47491061091de0a962ac4f72ce706999dc72c0f451c4a63401641
+$ token --op append --to "$(cat a5.pub)" --scope '*' --until 1797183576250 --seed-in '16:FILMA/SRC/SHELL.CHO' '26:FILMA/BUILD/*' < owner | jq -r 'select(.token).token' > a5-answers.token
+$ ssh owner.pi4 'lend --stdin' < a5-answers.token
+lent: key:6604997bb7afe9a4 may log in, and is lent 2; id 5e9c6f06650a08c85e761758ae85723896f39479a475938b3f67e1d1ec943381
+
+# The work order:
+$ ssh a4.pi4 'cat FILMA/NOTE.TXT'
+1	Work order: the kernel should say who changed it.
+2	1. FILMA/SRC/SHELL.CHO is one file of its source. In its answer to `about`, change the words
+3	   "a kernel written in cancho (" to "a kernel an agent changed, built on two boards (".
+4	2. Change nothing else in the file.
+$ ssh a4.pi4 about
+cancho-os 0.0.118: a kernel written in cancho (Raspberry Pi 4)
+
+# A4's model is qwen4:35b-a3b-nvfp4. Each line is something it asked the board for:
+$ ssh a4.pi4 'agent --write --format text 192.168.1.128 11434 qwen4:35b-a3b-nvfp4 Do the work order in FILMA/NOTE.TXT.' | cut -c1-240
+(what the model asks to read of this board's files is sent to 192.168.1.128)
+tool: read_file {"path":"FILMA/NOTE.TXT"}
+tool: search_files {"path":"FILMA/SRC/SHELL.CHO","text":"a kernel written in cancho ("}
+tool: read_file {"path":"FILMA/SRC/SHELL.CHO","from":85,"to":105}
+tool: replace_text {"path":"FILMA/SRC/SHELL.CHO","old":"a kernel written in cancho (","new":"a kernel an agent changed, built on two boards ("}
+tool: read_file {"from":95,"to":100,"path":"FILMA/SRC/SHELL.CHO"}
+Done. In FILMA/SRC/SHELL.CHO line 97 the `about` answer now reads "cancho-os 0.0.118: a kernel an agent changed, built on two boards (" ; nothing else in the file was touched.
+
+# What it changed, compared by this Mac:
+$ ssh a5.pi4 'cat FILMA/SRC/SHELL.CHO' | plain > changed.cho; diff before.cho changed.cho
+97c97
+<         j = put(out, j, "cancho-os 0.0.118: a kernel written in cancho (");
+---
+>         j = put(out, j, "cancho-os 0.0.118: a kernel an agent changed, built on two boards (");
+
+# The Pi 5 has the same work order. A5's model is mistral-large-4, another company's, and it is not shown what A4 did:
+$ ssh a5.pi5 'agent --write --format text https://api.mistral.ai/v1/chat/completions --roots FILMA/ROOTS.PEM --key-in mistral-large-4 Do the work order in FILMA/NOTE.TXT.' < model5.key | cut -c1-240
+(what the model asks to read of this board's files is sent to api.mistral.ai)
+(tls: api.mistral.ai showed a chain to a root of FILMA/ROOTS.PEM that held at 1797154875 seconds since 1970, the date the board believes; handshake 183 ms, group X25519MLKEM768)
+tool: read_file {"path": "FILMA/NOTE.TXT"}
+tool: search_files {"path": "FILMA/SRC/SHELL.CHO", "text": "a kernel written in cancho ("}
+tool: list_files {"path": "FILMA/SRC"}
+tool: read_file {"path": "FILMA/SRC/SHELL.CHO", "from": 85, "to": 110}
+tool: replace_text {"new": "\"cancho-os 0.0.118: a kernel an agent changed, built on two boards (\"", "old": "\"cancho-os 0.0.118: a kernel written in cancho (\"", "path": "FILMA/SRC/SHELL.CHO"}
+tool: search_files {"path": "FILMA/SRC/SHELL.CHO", "text": "a kernel an agent changed, built on two boards ("}
+Done, per FILMA/NOTE.TXT. In FILMA/SRC/SHELL.CHO line 97, the `about` answer now reads "cancho-os 0.0.118: a kernel an agent changed, built on two boards (" instead of "a kernel written in cancho ("; nothing else in the file was changed.
+
+# What it changed:
+$ ssh a5.pi5 'cat FILMA/SRC/SHELL.CHO' | plain > changed5.cho; diff before.cho changed5.cho
+97c97
+<         j = put(out, j, "cancho-os 0.0.118: a kernel written in cancho (");
+---
+>         j = put(out, j, "cancho-os 0.0.118: a kernel an agent changed, built on two boards (");
+$ ssh a4.pi4 'start --memory 2G cancho build @FILMA/BUILD.ARG' | jq -c '.data | {program,line,role,state}'
+{"program":31,"line":"cancho build @FILMA/BUILD.ARG","role":"agent","state":"running"}
+$ ssh a5.pi5 'start --memory 2G cancho build @FILMA/BUILD.ARG' | jq -c '.data | {program,line,role,state}'
+{"program":31,"line":"cancho build @FILMA/BUILD.ARG","role":"agent","state":"running"}
+
+# Each board now compiles its own operating system, and answers nobody until it has. (The wait is cut here.)
+
+# The Pi 4 took 9 min 43 s and the Pi 5 6 min 52 s.
+$ ssh a4.pi4 'sum FILMA/BUILD/KERNEL8.IMG'
+e208d472fdd3468e63cc83fa7234c25dae276853da7c022b2be5c129ff512482  FILMA/BUILD/KERNEL8.IMG
+$ ssh a5.pi5 'sum FILMA/BUILD/KERNEL8.IMG'
+e208d472fdd3468e63cc83fa7234c25dae276853da7c022b2be5c129ff512482  FILMA/BUILD/KERNEL8.IMG
+
+# And this Mac, from the same source:
+$ (cd mac && cancho build $(cat FILMA/BUILD.ARG) > /dev/null && shasum -a 256 FILMA/BUILD/KERNEL8.IMG)
+e208d472fdd3468e63cc83fa7234c25dae276853da7c022b2be5c129ff512482  FILMA/BUILD/KERNEL8.IMG
+
+# A4 asks its board to try that kernel. It cannot decide it, nor say yes to itself:
+$ ssh a4.pi4 'try FILMA/BUILD/KERNEL8.IMG e208d472fdd3468e63cc83fa7234c25dae276853da7c022b2be5c129ff512482'
+asked: 1. `try FILMA/BUILD/KERNEL8.IMG e208d472fdd3468e63cc83fa7234c25dae276853da7c022b2be5c129ff512482` waits for a yes from an owner (`yes 1`, by another key or at the console); run it again then
+$ ssh a4.pi4 'yes 1'
+this key is an agent's: it runs the tools (hash, peek, seek, list, write, replace, move), `put`, and `approve` if it is lent the yes, on what it is granted
+$ ssh a5.pi4 asks | sed -f names.sed
+1 waiting a4 agent: try FILMA/BUILD/KERNEL8.IMG e208d472fdd3468e63cc83fa7234c25dae276853da7c022b2be5c129ff512482
+
+# A5 was lent the answer, and compares what is asked with what its own board built:
+$ ssh a5.pi5 'sum FILMA/BUILD/KERNEL8.IMG'
+e208d472fdd3468e63cc83fa7234c25dae276853da7c022b2be5c129ff512482  FILMA/BUILD/KERNEL8.IMG
+
+# The same. Yes.
+$ ssh a5.pi4 'yes 1'
+yes to ask 1: `try FILMA/BUILD/KERNEL8.IMG e208d472fdd3468e63cc83fa7234c25dae276853da7c022b2be5c129ff512482`, once, for ten minutes
+$ ssh a4.pi4 'try FILMA/BUILD/KERNEL8.IMG e208d472fdd3468e63cc83fa7234c25dae276853da7c022b2be5c129ff512482'
+kept: 6157264 bytes, read back from the disk with the SHA-256 that was given; what was there is OLD/00000258.V
+TRY8.IMG is FILMA/BUILD/KERNEL8.IMG. The board restarts and tries it: kept if it comes up, the kernel it has now back if not
+
+# The Pi 4 restarts, and its kept kernel starts the new one, once. (The wait is cut here.)
+$ ssh a4.pi4 about; ssh owner.pi4 'sum KERNEL8.IMG'
+cancho-os 0.0.118: a kernel an agent changed, built on two boards (Raspberry Pi 4)
+e208d472fdd3468e63cc83fa7234c25dae276853da7c022b2be5c129ff512482  KERNEL8.IMG
+
+# A5 can do nothing else there:
+$ ssh a5.pi4 'cat KEYS.TXT'
+peek: io.permission-denied: permission denied
+  hint: the user running the tool lacks permission for this path; check the permissions of the path and of the directories above it
+  detail: {"path":"KEYS.TXT","errno":13}

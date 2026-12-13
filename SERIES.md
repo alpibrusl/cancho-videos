@@ -29,6 +29,8 @@ Each entry is two videos of the same commands: a short one for people, and the t
 | 4 | The same hostile note in a container and on cancho-os | side by side | Docker | planned |
 | 5 | One agent approves another's tool | story | | planned |
 | 6 | Who said yes? Two boards, one chain | story | | planned |
+| 7 | [Two boards, one answer](os/two-boards) An agent changes its own operating system, and another one checks it | story | | made |
+| 8 | [The bad kernel](os/bad-kernel) Everybody approved it, it crashed, and the old one came back | story | | made |
 
 ## 3. Data: cancho-db, cancho-table
 
@@ -74,7 +76,7 @@ Each entry is two videos of the same commands: a short one for people, and the t
 
 ## Rules
 
-1. **Anyone can run it.** The recording is `demo.sh`, typed slowly. The same script, without the typing, is what `kit/verify.sh` runs and what CI compares with `expected.txt`. A video that needs a board says which one, and links the script in that repository.
+1. **Anyone can run it.** The recording is `demo.sh`, typed slowly. The same script, without the typing, is what `kit/verify.sh` runs and what CI compares with `expected.txt`. A video that needs a board says which one, and links the script in that repository. A wait of minutes may be cut there: the recording says where and how long it was, and the top right says how many.
 2. The same task on every side, set up the way each one's own documentation recommends. Versions and date on screen.
 3. Say what the others do well, and who else solves it. Where cancho loses a number, the number stays.
 4. One claim a video. Not a feature table: those go stale.

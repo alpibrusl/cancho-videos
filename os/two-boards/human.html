@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Two boards, one answer</title><link rel="stylesheet" href="../../kit/kit.css"><style>
+.board{width:820px;height:640px;top:180px;background:#fff;border:4px solid var(--line);border-radius:32px;padding:34px 44px}.board h3{font-size:50px;letter-spacing:-.03em}.board h3 small{display:block;font-size:32px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:8px}
+.row{position:absolute;left:44px;right:44px;font-size:38px;font-weight:700;border-radius:18px;padding:20px 28px;background:var(--bg)}.row small{display:block;font-size:28px;font-weight:500;color:var(--muted);margin-bottom:6px}
+.row.same{background:var(--good-soft);color:var(--good)}
+.who2{width:330px;height:330px;border-radius:50%;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:46px;line-height:1.15;text-align:center}.who2 small{font-size:28px;font-weight:500;margin-top:10px}
+.pill{border-radius:26px;padding:26px 38px;font-size:42px;font-weight:700;letter-spacing:-.02em;line-height:1.3;width:940px;background:#fff;border:4px solid var(--line)}.pill.no{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}.pill.yes{background:var(--good-soft);border-color:var(--good);color:var(--good)}.pill small{display:block;font-size:30px;font-weight:500;color:var(--muted)}
+</style></head><body><script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
+const E=RUN.files['expected.txt'], out=c=>STEP(c).output.join('\n'), NAME='FILMA/BUILD/KERNEL8.IMG';
+chrome('cancho-os','Animation of a real run · Raspberry Pi 4 and Pi 5 · Qwen and Mistral · 13 Dec 2026');
+// the claims, held to the recording
+const d4=out("diff before.cho changed.cho"), d5=out("diff before.cho changed5.cho"); must(d4===d5&&d4.split('\n').length===4,'both agents made the same change of one line');
+const said=(d,c)=>{const m=d.split('\n').find(l=>l[0]===c).match(/0\.0\.118: ([^"]*) \(/);return m[1]}; const WAS=said(d4,'<'), IS=said(d4,'>');
+const hash=out("cd mac && cancho build").split(' ')[0]; must(/^[0-9a-f]{64}$/.test(hash),'a hash');
+must(RUN.steps.filter(s=>s.output.length===1&&s.output[0].startsWith(hash+'  '+NAME)).length===4,'the Pi 4, the Pi 5 twice and the Mac have the same file'); const F=hash.slice(0,8)+'…'+hash.slice(-6);
+const took=E.match(/# The Pi 4 took (\d+ min \d+ s) and the Pi 5 (\d+ min \d+ s)\./); must(took,'the two times');
+must(E.includes('asked: 1. `try '+NAME+' '+hash),'the first agent had to ask'); must(out("ssh a4.pi4 'yes 1'").startsWith("this key is an agent's"),'it could not say yes'); must(out("ssh a5.pi4 'yes 1'")==='yes to ask 1: `try '+NAME+' '+hash+'`, once, for ten minutes','the yes');
+must(out('owner.pi4 \'sum KERNEL8.IMG\'').includes(IS)&&out('owner.pi4 \'sum KERNEL8.IMG\'').includes(hash+'  KERNEL8.IMG'),'it runs');
+let s;
+// hook
+s=scene(-1,7.2); add(`<div class="abs" style="left:100px;top:170px;font-size:44px;font-weight:700;color:var(--muted)">What this computer says it runs</div>`,s);
+add(`<pre class="abs mono code" style="left:100px;top:260px;width:1720px;font-size:46px;color:var(--muted)">${WAS}</pre>`,s);
+show(add(`<pre class="abs mono code" style="left:100px;top:500px;width:1720px;font-size:46px"><mark class="hi">${IS}</mark></pre>`,s),2.6,0);
+cap(0,2.5,'This is one line of an operating system.'); cap(2.6,7,'An AI agent has just rewritten it. On the computer it runs on.');
+card('cancho-os','Two boards,<br>one answer','When an agent changes the system,<br>who checks it?',7,10.6);
+// two boards
+s=scene(10.6,44.2); const B=[[100,'Raspberry Pi 4','the first agent · Qwen',took[1]],[1000,'Raspberry Pi 5','the second agent · Mistral Large 4',took[2]]];
+B.forEach(([x,n,w,t],i)=>{const b=add(`<div class="abs board" style="left:${x}px"><h3>${n}<small>${w}</small></h3></div>`,s); show(b,10.9+i*1.6,0);
+  show(add(`<div class="row" style="top:175px"><small>one line changed, to say</small>${IS.replace(', ',',<br>')}</div>`,b),17.4+i*.5,0);
+  const c=add(`<div class="row" style="top:370px;padding:16px 28px"><small>compiled its own system in</small>${t}</div>`,b); show(c,23.4+i*.5,0);
+  const h=add(`<div class="row" style="top:500px;padding:16px 28px"><small>fingerprint of the result</small><span class="mono">${F}</span></div>`,b); show(h,29.4+i*.7,0); on(h,'same',31.6)});
+cap(10.8,16.8,'Two computers, two agents, two models from different companies.'); cap(17,22.9,'They get the same order. Neither is shown what the other did.');
+cap(23.1,28.9,'Then each computer compiles its own operating system. No other machine helps.'); cap(29.1,35.2,'The two files are the same, to the last byte.');
+cap(35.4,44,'Same source, same compiler: this file is what that source makes.');
+// who says yes
+s=scene(44.2,64.4); step(s,'','May this computer start it?');
+const a1=add('<div class="abs who2" style="left:120px;top:330px">First<br>agent<small>made the change</small></div>',s), a2=add('<div class="abs who2" style="left:1470px;top:330px;background:var(--blue)">Second<br>agent<small>built it too</small></div>',s); show(a1,44.4,0); show(a2,52,0);
+show(add(`<div class="abs pill" style="left:490px;top:260px">“Start this one: <span class="mono">${F}</span>”<small>it has to ask</small></div>`,s),45,0);
+show(add('<div class="abs pill no" style="left:490px;top:430px">“Yes” from the first agent: ✕ refused</div>',s),48.4,0);
+show(add(`<div class="abs pill yes" style="left:490px;top:570px">“Yes” from the second: ✓ allowed<small>to these bytes, once, for ten minutes</small></div>`,s),56.6,0);
+cap(44.4,48.2,'The first agent cannot just install it. It has to ask.'); cap(48.4,51.8,'And it cannot say yes to itself.'); cap(52,56.4,'The second agent compares the fingerprint with the one its own computer made.'); cap(56.6,64.2,'They match, so it says yes. To exactly that file, and only once.');
+// proof
+s=scene(64.4,75.6); step(s,'','The computer restarts, and says');
+term(s,'about',`cancho-os 0.0.118: <span class="g">${IS}</span>\n<span class="d">(Raspberry Pi 4)</span>`,65,'left:100px;top:290px;width:1720px;font-size:38px');
+show(add('<div class="abs" style="left:100px;top:610px;width:1700px;font-size:50px;font-weight:700;letter-spacing:-.03em;line-height:1.3">A match says what the file was built from.<br><span style="color:var(--blue)">It does not say the change is good.</span></div>',s),69.6,0);
+cap(64.6,69.4,'The new system is running, with the new line.'); cap(69.6,75.4,'What if both agents agree on a mistake? That is the next video.');
+ending('Nobody<br>approves<br>their own<br>work.',75.6); capsOff([[7,10.6],[75.6]]); DURATION=84.5; ready();
+</script></body></html>
