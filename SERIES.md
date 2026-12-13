@@ -28,7 +28,7 @@ Each entry is two videos of the same commands: a short one for people, and the t
 | 3 | [The hostile note](os/hostile-note) An agent obeys the wrong instructions | story | | made |
 | 4 | The same hostile note in a container and on cancho-os | side by side | Docker | planned |
 | 5 | One agent approves another's tool | story | | planned |
-| 6 | Who said yes? Two boards, one chain | story | | planned |
+| 6 | [Who said yes?](os/who-said-yes) An agent lends another one less than it has, and a file is followed back to the person | story | | made |
 | 7 | [Two boards, one answer](os/two-boards) An agent changes its own operating system, and another one checks it | story | | made |
 | 8 | [The bad kernel](os/bad-kernel) Everybody approved it, it crashed, and the old one came back | story | | made |
 
