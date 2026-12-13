@@ -18,7 +18,7 @@ show() {
   printf "$blue\$$off "; typed "$1"; pause 0.3; echo
   # the inner parentheses: a program ended by a signal makes the shell add a line with a process number, different every time
   code=0; (sh -c "$1" > "$OUT/.said" 2>&1; exit $?) 2> /dev/null || code=$?
-  cat "$OUT/.said"; [ "$code" = 0 ] || printf "${dim}exit %s$off\n" "$code"
+  tr -d '\r' < "$OUT/.said"; [ "$code" = 0 ] || printf "${dim}exit %s$off\n" "$code"
   pause "$(awk 'END { t = 1.2 + NR * 0.32; print (t > 6 ? 6 : t) }' "$OUT/.said")"; echo
 }
 run() { show "$1"; [ "$code" = 0 ] || { echo "demo: expected this to work" >&2; exit 1; }; }
