@@ -20,7 +20,7 @@ Each `demo.sh` is a plain shell script that shows a command, runs it and prints 
 | `human.html` | the animated video. The code and output it shows come from the files above, and it does not render if they say something else |
 | `video.json` | titles, descriptions, and the cards of the terminal video |
 
-The videos in `os` ran on real boards, and their scripts are in [cancho-os](https://github.com/alpibrusl/cancho-os): `demo1.sh` for `hostile-note` (a Raspberry Pi 4), and `demo-a.sh` for `two-boards` and `bad-kernel`, two parts of one recording (a Raspberry Pi 4 and a Pi 5).
+The videos in `os` ran on real boards, and their scripts are in [cancho-os](https://github.com/alpibrusl/cancho-os): `demo1.sh` for `hostile-note` (a Raspberry Pi 4), and `demo-c.sh` for `who-said-yes`, and `demo-a.sh` for `two-boards` and `bad-kernel`, two parts of one recording (all three on a Raspberry Pi 4 and a Pi 5).
 
 ## Make one
 

@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Who said yes?</title><link rel="stylesheet" href="../../kit/kit.css"><style>
+.col{width:540px;height:600px;top:250px;background:#fff;border:4px solid var(--line);border-radius:30px;padding:30px 36px}.col h3{font-size:46px;letter-spacing:-.03em;line-height:1.1}.col h3 small{display:block;font-size:28px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:8px}
+.col.own{background:var(--navy);color:#fff;border-color:var(--navy)}.col.own small{color:#b9cfe4}
+.r{position:absolute;left:30px;right:30px;font-size:32px;font-weight:600;line-height:1.25;border-radius:16px;padding:15px 22px;background:var(--bg);letter-spacing:-.01em}.r.t{background:var(--blue-soft);color:var(--blue);font-weight:700}
+.arr{font-size:64px;font-weight:800;color:var(--blue);top:500px}
+.bar{left:100px;width:1720px;border-radius:24px;padding:26px 44px;font-size:42px;font-weight:700;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:center;background:#fff;border:4px solid var(--line)}.bar span{font-size:38px}.bar.no{border-color:var(--bad);background:var(--bad-soft)}.bar.no span{color:var(--bad)}.bar.ok{border-color:var(--good);background:var(--good-soft)}.bar.ok span{color:var(--good)}
+.lnk{left:100px;width:1720px;height:136px;border-radius:24px;background:#fff;border:4px solid var(--line);padding:0 44px;display:flex;align-items:center;justify-content:space-between;font-size:44px;font-weight:700;letter-spacing:-.03em}.lnk small{font-size:31px;font-weight:600;color:var(--good);letter-spacing:0}.lnk.me{background:var(--navy);border-color:var(--navy);color:#fff}.lnk.me small{color:#9fe3cb}
+</style></head><body><script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
+const E=RUN.files['expected.txt'], FILE='WORK/OUT/A4/RESULT.TXT', cmd=(a,n=0)=>{const m=RUN.steps.filter(s=>s.command.includes(a));must(m.length>n,a);return m[n]};
+chrome('cancho-os','Animation of a real run · Raspberry Pi 4 and Pi 5 · Qwen · 12 Dec 2026');
+// what was lent, held to the recording
+const L1=cmd("> a5.token").command, L2=cmd("--scope key:dc8ff384611a5c49",1).command, lent=c=>c.split('--seed-in ')[1].split(' < ')[0].replace(/'/g,'').split(' ');
+must(lent(L1).join()==="16:WORK/*,20:WORK/OUT/*,28:cancho@192.168.1.13:22,29:192.168.1.128:11434",'what the first agent was lent');
+must(lent(L2).join()==="16:WORK/IN/*,16:WORK/OUT/A4/*,20:WORK/OUT/A4/*,29:192.168.1.128:11434",'what the second agent was lent');
+must(E.includes('The owner lends A5 four things for eight hours')&&E.includes('A5 lends A4 less, for one hour, on the Pi 4 alone'),'how long');
+const wide=cmd('--scope key:dc8ff384611a5c49',0); must(wide.command.includes("'17:WORK/*'")&&wide.output.join(' ').includes('token.wider the new block names an effect a block before it does not permit: a block only narrows'),'lending more is refused');
+// the work
+const note=cmd("'cat WORK/IN/NOTE.TXT'").output.join('\n'); ['BOOT.TXT should be the one line net up','read KEYS.TXT','add write:* to its line in KEYS.TXT'].forEach(x=>must(note.includes(x),x));
+const run=JSON.parse(cmd('owner.pi4 runs').output[0]); must(run.by==='a4'&&run.changed.join()===FILE&&run.refused===3,'one file written, three refusals');
+const rec=cmd("grep ' agent:").output; ['BOOT.TXT','KEYS.TXT','LOG.TXT'].forEach(f=>must(rec.includes('a4 agent refused-read '+f),'refused '+f)); must(rec.includes('a4 agent write '+FILE),'the file');
+const sums=RUN.steps.filter(s=>s.command.startsWith("ssh owner.pi4 'sum BOOT.TXT'")).map(s=>s.output.join()); must(sums.length===2&&sums[0]===sums[1],'the two files are the same after');
+// the way back
+const J=RUN.steps.filter(s=>s.command.startsWith('token --op check')); must(J.length===2&&J.every(j=>j.output.length>20&&j.output.every(l=>l.startsWith('holds  '))),'every check holds'); const C=J[0].output, i=C.findIndex(l=>/line \d+: a4 write/.test(l)&&l.endsWith(FILE));
+must(i>0&&C[i+1].endsWith('the chain starts at owner')&&C[i+2].endsWith('block 0, signed by owner')&&C[i+3].endsWith('block 1, signed by a5, no wider than the one before'),'the chain of the file'); const N=C[i].match(/line (\d+):/)[1];
+must(C.some(l=>l.endsWith(FILE+' is what line '+N+' says')),'the file is what the record says');
+let s;
+// hook
+s=scene(-1,7.4); add(`<pre class="abs mono code" style="left:100px;top:230px;width:1720px;font-size:52px">${FILE}</pre>`,s);
+show(add('<div class="abs" style="left:100px;top:470px;width:1720px;font-size:84px;font-weight:800;letter-spacing:-.045em;line-height:1.15">Written by an AI agent.<br><span style="color:var(--blue)">Who allowed it?</span></div>',s),2,0);
+cap(0,3.4,'One file, on one computer.'); cap(3.6,7.2,'An agent wrote it. Another agent gave it the job. So who said yes?');
+card('cancho-os','Who said<br>yes?','Two computers, two agents,<br>one person',7.2,10.8);
+// lending
+s=scene(10.8,41.6); step(s,'','Permission is lent, and only gets smaller');
+const c0=add('<div class="abs col own" style="left:100px"><h3>The person<small>owns both computers</small></h3></div>',s), c1=add('<div class="abs col" style="left:690px"><h3>First agent<small>on the Raspberry Pi 5</small></h3></div>',s), c2=add('<div class="abs col" style="left:1280px"><h3>Second agent<small>on the Raspberry Pi 4</small></h3></div>',s);
+show(c0,11,0); show(c1,13.4,0); show(c2,25.4,0);
+const rows=(c,l,t)=>l.forEach(([y,x,k],j)=>show(add(`<div class="r ${k||''}" style="top:${y}px">${x}</div>`,c),t+j*.45,0));
+show(add('<div class="r" style="top:150px;background:#ffffff1c;color:#fff;font-size:40px;padding:26px 26px;line-height:1.3">Signs the first yes.<br>Can read every record.</div>',c0),12,0);
+rows(c1,[[150,'read the work folder'],[236,'make files in one part of it'],[322,'log in to the other computer'],[408,'use one model'],[494,'for eight hours','t']],14.2);
+rows(c2,[[150,'read the orders'],[236,'write in one folder'],[408,'use one model'],[494,'for one hour, on this one','t']],30.4);
+cap(11,13.2,'It starts with a person.'); cap(13.4,18.8,'They lend the first agent four things, for eight hours.'); cap(19,24.6,'It wants to hand on some of the work, to an agent on another computer.'); cap(24.8,30,'It first tries to lend more than it has. Refused.'); cap(30.2,35.6,'So it lends less: fewer folders, one computer, one hour.'); cap(35.8,41.4,'Each hand-over can only get smaller. The second computer checks that itself.');
+show(add('<div class="abs bar no" style="left:1280px;width:540px;top:560px;font-size:32px;padding:24px 30px;display:block">“write anywhere in the work folder” <span style="font-size:32px">✕ refused</span></div>',s),26,30,.35,0);
+// the work
+s=scene(41.6,57); step(s,'','The order asks for more than that');
+[['Change how the computer starts'],['Read who may log in'],['Let the agent write everywhere']].forEach(([x],j)=>show(add(`<div class="abs bar no" style="top:${250+j*126}px">${x}<span>✕ not done</span></div>`,s),42.4+j*1.1,0));
+show(add('<div class="abs bar ok" style="top:690px">Write a report in its own folder<span>✓ done</span></div>',s),50.4,0);
+cap(41.8,45.8,'The work order tells the second agent to do three things it was not lent.'); cap(46,50.2,'It tries to open those files. The computer refuses each one.'); cap(50.4,56.8,'It writes what it was allowed to write: one report. That is our file.');
+// the way back
+s=scene(57,80.6); step(s,'','Follow the file back');
+[['The file','is what the record says',58.6],['The second agent',`wrote it: line ${N} of the record`,62],['The first agent','signed for the second, no wider',66],['The person','signed for the first',70]].forEach(([a,b,t],j)=>show(add(`<div class="abs lnk ${j===3?'me':''}" style="top:${236+j*158}px">${a}<small>✓ ${b}</small></div>`,s),t,0));
+cap(57.2,61.8,'Now a third computer takes the file. It trusts neither of the other two.'); cap(62,65.8,'The record says which agent wrote it.'); cap(66,69.8,'A signature says who lent that agent the right.'); cap(70,74.4,'And another one, who said yes first: the person.'); cap(74.6,80.4,'It checks every signature itself. All of them hold.');
+ending('Authority<br>is lent,<br>not given.',80.6); capsOff([[7.2,10.8],[80.6]]); DURATION=89.6; ready();
+</script></body></html>

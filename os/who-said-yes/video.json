@@ -1,0 +1,30 @@
+{
+ "name": "cancho-os",
+ "tags": [
+  "cancho",
+  "cancho-os",
+  "AI agents",
+  "operating system",
+  "delegation",
+  "audit trail",
+  "AI security",
+  "Raspberry Pi"
+ ],
+ "human": {
+  "title": "An AI agent wrote this file. Who allowed it?",
+  "description": "A person lends an AI agent a few permissions. That agent hands some of the work to a second agent, on another computer, and can only pass on less than it was given. The work order asks for more than that, and the computer refuses.\n\nAt the end, a third computer takes one file and follows it back: the agent that wrote it, the agent that lent it the right, and the person who said yes first. It checks every signature itself.\n\nAnimation of a real run on a Raspberry Pi 4 and a Raspberry Pi 5, 12 December 2026. Both agents used Qwen (qwen4:35b-a3b-nvfp4) on a Mac."
+ },
+ "terminal": {
+  "title": "Who said yes? In a real terminal (cancho-os on a Raspberry Pi 4 and a Pi 5)",
+  "description": "Every command behind \"An AI agent wrote this file. Who allowed it?\": what was lent to each agent, the attempt to lend more, the work order, what the second agent asked its computer for, the record, and the check of every signature on a third computer.\n\nRecorded over SSH on a Raspberry Pi 4 and a Raspberry Pi 5 on 12 December 2026, in real time.",
+  "h1": "Who said yes?<br>The proof",
+  "p": "Every command, on a real<br>Raspberry Pi 4 and Pi 5",
+  "tag": "Terminal recording · real time · Raspberry Pi 4 and Pi 5 · 12 Dec 2026",
+  "width": 100,
+  "picture": 198,
+  "from": 14.5,
+  "to": 238.9,
+  "run": "./demo-c.sh",
+  "code": "github.com/alpibrusl/cancho-os"
+ }
+}
