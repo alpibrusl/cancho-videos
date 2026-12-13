@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>A number too big, an index too far</title><link rel="stylesheet" href="../../kit/kit.css"><style>
+.big{left:0;right:0;text-align:center;font:700 92px JBMono;letter-spacing:-.05em}
+.lang.wrong{border-color:var(--bad);background:var(--bad-soft)}.out.wrong{color:var(--bad)}.out{letter-spacing:-.02em}
+.tile{width:330px;height:190px;border-radius:24px;border:4px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 58px JBMono}.tile small{font:600 30px Jakarta;color:var(--muted);margin-bottom:8px}.tile.pin{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+</style></head><body>
+<script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
+const ver=RUN.versions.map(v=>v.replace('go version go','Go ').replace(/rustc (\S+).*/,'Rust $1').replace(/^(cancho \S+).*/,'$1').replace(/Apple clang version (\S+).*/,'clang $1').split(' darwin')[0]); must(ver.length===4,'four versions');
+chrome('cancho','Real output · 13 Dec 2026 · '+ver.join(' · '));
+// what the run said
+const N='5000000000 2000000000', WRONG='-8446744073709551616', only=c=>STEP(c).output.join('\n'), big=RUN.steps.filter(s=>s.command==='$OUT/big '+N), quiet=s=>s.exit===132&&!s.output.length;
+must(big.length===2&&big[0].output[0]===WRONG&&quiet(big[1]),'C goes on, cancho stops');
+must(only('go run big.go')===WRONG&&only('rustc -O big.rs')===WRONG&&only('rustc big.rs').includes('overflow')&&only('overflow-checks=on').includes('overflow'),'Go, and Rust three ways');
+must(STEP('Wextra far.c').output.at(-1)==='4321'&&only('go run far.go').includes('out of range')&&only('far.rs').includes('out of bounds')&&quiet(STEP('$OUT/far 3')),'the fourth price');
+must(only('$OUT/wrap '+N)===WRONG,'wrapping_mul wraps');
+const nice=WRONG.replace('-','−').replace(/\B(?=(\d{3})+$)/g,','); let s;
+// hook
+s=scene(-1,7.2); add('<div class="abs big" style="top:260px">5,000,000,000 × 2,000,000,000</div>',s); show(add(`<div class="abs big" style="top:450px;color:var(--bad)">= ${nice}</div>`,s),2.6,0);
+cap(0,2.5,'A price, times a count.'); cap(2.6,7,'The program prints this, says nothing, and carries on.');
+card('cancho','A number too big,<br>an index too far','The same two programs,<br>in C, Go, Rust and cancho',7.2,10.8);
+// too big
+s=scene(10.8,36.4); const mul=f=>esc(line(f,'price * count').match(/(return )?price \* count;?/)[0]); let G=langs(s,[['C',mul('big.c')],['Go',mul('big.go')],['Rust',mul('big.rs')],['cancho',mul('big.cho')]],11.2);
+verdict(G[0],15,nice,'wrong'); verdict(G[1],16.4,nice,'wrong'); verdict(G[2],21.4,'testing build: stops<br>release: '+nice,'ran'); verdict(G[3],29.6,'✕ stops, in every build','stop');
+cap(11,14.8,'One line in each. The true answer does not fit in 64 bits.'); cap(15,21.2,'C and Go print a wrong one. With a minus sign.'); cap(21.4,25.2,'Rust stops while you are testing. The release build goes on.'); cap(25.4,29.4,'You can ask it to check there too, with one option.'); cap(29.6,36.2,'cancho has one kind of build, and it stops.');
+// too far
+s=scene(36.4,62); step(s,'','Three prices. Somebody asks for the fourth');
+['250','1200','99'].forEach((v,i)=>add(`<div class="abs tile" style="left:${100+i*360}px;top:240px"><small>price ${i+1}</small>${v}</div>`,s)); show(add('<div class="abs tile pin" style="left:1180px;top:240px"><small>next to them</small>4321</div>',s),40,0);
+[['C','prints 4321. That was the PIN','wrong',44],['Go','stops: “index out of range”','stop',51],['Rust','stops: “index out of bounds”','stop',51.7],['cancho','stops','stop',52.4]].forEach(([n,t,c,at],i)=>show(add(`<div class="abs" style="left:${100+(i%2)*880}px;top:${500+(i>>1)*150}px;width:840px;font-size:42px;font-weight:700;border-radius:22px;padding:30px 36px;background:var(--${c==='wrong'?'bad':'good'}-soft);color:var(--${c==='wrong'?'bad':'good'})"><span style="display:inline-block;width:170px;color:var(--ink,#121417)">${n}</span>${t}</div>`,s),at,0));
+cap(36.6,39.8,'There is no fourth price.'); cap(40,43.8,'But there is something in memory, right after the third.'); cap(44,47.2,'C reads it and prints it.'); cap(47.4,50.8,'Or not: the same file with another compiler printed 0.'); cap(51,56.4,'Go, Rust and cancho all stop.'); cap(56.6,61.8,'Go and Rust also say why. cancho just stops.');
+// on purpose, and the price
+s=scene(62,78); step(s,'','Sometimes you want it to wrap around');
+code(s,'    return price * count;\n\n    return wrapping_mul(price, count);','left:100px;top:250px;width:1720px;font-size:46px;line-height:1.5',[['wrapping_mul','hi',64.4,78]]);
+show(add('<div class="abs" style="left:100px;top:640px;font-size:50px;font-weight:700;letter-spacing:-.03em">The check is not free. <span style="color:var(--blue)">A wrong total is not free either.</span></div>',s),69.4,0);
+cap(62.2,69.2,'In a checksum, for example. Then you write that, and everybody can read it.'); cap(69.4,77.8,'Most code hardly notices the check. A loop that only adds numbers does.');
+ending('Stop,<br>or say it<br>wrong?',78); capsOff([[7.2,10.8],[78]]); DURATION=87; ready();
+</script></body></html>

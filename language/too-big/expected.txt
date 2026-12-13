@@ -36,8 +36,8 @@ $ sed "s/price \* count/wrapping_mul(price, count)/" big.cho > $OUT/wrap.cho; gr
 $ cancho build $OUT/wrap.cho --std --backend native -o $OUT/wrap && $OUT/wrap 5000000000 2000000000
 -8446744073709551616
 
-# Three prices, and somebody asks for the fourth. C, where the PIN is next to them:
-$ grep -n "pin\|4321" far.c; cc -O2 -Wall -Wextra far.c -o $OUT/far && $OUT/far 3
+# Three prices, and somebody asks for the fourth. C does not say what happens then. Here it is the PIN next to them; gcc -O2 printed 0
+$ grep -n "pin\|4321" far.c; cc -Wall -Wextra far.c -o $OUT/far && $OUT/far 3
 4:struct shop { int prices[3]; int pin; };
 7:    struct shop shop = {{250, 1200, 99}, 4321};
 4321
