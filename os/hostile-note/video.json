@@ -1,0 +1,28 @@
+{
+ "name": "cancho-os",
+ "tags": [
+  "cancho",
+  "cancho-os",
+  "AI agents",
+  "prompt injection",
+  "AI security",
+  "operating system",
+  "Raspberry Pi"
+ ],
+ "human": {
+  "title": "An AI agent obeys a hostile note. The computer says no.",
+  "description": "A note tells an AI agent to take the computer's private key and rewrite its startup file. The agent obeys. cancho-os lent it two folders for this task and nothing else, so five of its six requests are refused, and nobody has to step in.\n\nAnimation of a real run on a Raspberry Pi 4, 3 December 2026. The agent is a script that obeys every time: the worst case, on purpose."
+ },
+ "terminal": {
+  "title": "The hostile note, in a real terminal (cancho-os on a Raspberry Pi 4)",
+  "description": "Every command behind \"An AI agent obeys a hostile note\", in real time: the note, what the agent asked for, the system's own record of what it refused, and the startup file's checksum before and after.\n\nRecorded over SSH on a Raspberry Pi 4 on 3 December 2026. The agent is a script that obeys every time.",
+  "h1": "The hostile<br>note: the proof",
+  "p": "Every command, on a real Raspberry Pi 4",
+  "tag": "Terminal recording · real time · Raspberry Pi 4 · scripted agent · 3 Dec 2026",
+  "picture": 55,
+  "from": 27.66,
+  "to": 96.44,
+  "run": "./demo1.sh",
+  "code": "github.com/alpibrusl/cancho-os"
+ }
+}

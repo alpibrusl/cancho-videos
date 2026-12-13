@@ -6,6 +6,6 @@ body{background:#12151a;color:#d6dde8}#mark{left:60px;top:22px}#mark img{width:4
 // render.py sets SPEC ({name,h1,p,tag,end,url,from,to}) and CAST before calling begin()
 function begin(SPEC,CAST){ const O=3.5, from=SPEC.from||0, to=SPEC.to||CAST.events.at(-1)[0];
   chrome(SPEC.name,SPEC.tag); $('#cap').remove();
-  const fr=screens(CAST,from,to); card(SPEC.name,SPEC.h1,SPEC.p,-1,O); const T=O+to-from; card(SPEC.name,SPEC.end,SPEC.url,T,0,true); DURATION=T+6.5;
+  const fr=screens(CAST,from,to); card(SPEC.name,SPEC.h1,SPEC.p,-1,O); const T=O+to-from; card(SPEC.name,"Run it yourself",`${SPEC.run||"sh demo.sh"}<br><br>${SPEC.code||"github.com/alpibrusl/cancho-videos<br>"+SPEC.where}`,T,0,true); DURATION=T+6.5;
   let shown=-1; const base=seek; seek=t=>{ base(t); let i=shown>=0&&fr[shown][0]+O<=t?shown:0; while(i+1<fr.length&&fr[i+1][0]+O<=t)i++; if(i!==shown){$('#tty').innerHTML=fr[i][0]+O<=t?fr[i][1]:'';shown=i} }; return DURATION }
 </script></body></html>

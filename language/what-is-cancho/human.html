@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>What is cancho?</title><link rel="stylesheet" href="../../kit/kit.css"><style>
+.doc{width:150px;height:190px;background:#fff;border:3px solid var(--line);border-radius:14px;padding:22px 18px}.doc i{display:block;height:9px;border-radius:5px;background:#d5d0c2;margin-bottom:13px}
+.big{left:0;right:0;text-align:center;font-size:88px;font-weight:800;letter-spacing:-.045em;line-height:1.1}
+.q{width:800px;height:250px;border-radius:30px;padding:44px 50px;background:var(--blue-soft);font-size:56px;font-weight:800;letter-spacing:-.035em;line-height:1.15}.q b{display:block;font:700 30px JBMono;color:var(--blue);letter-spacing:0;margin-bottom:16px}
+.idea{width:540px;height:330px;border-radius:30px;background:#fff;border:4px solid var(--line);padding:44px 46px;font-size:38px;line-height:1.35;font-weight:600;color:var(--muted)}.idea b{display:block;font-size:56px;letter-spacing:-.035em;color:var(--fg);margin-bottom:18px}
+</style></head><body>
+<script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
+const F=RUN.files, ver=RUN.versions.map(v=>v.replace('go version go','Go ').replace(/rustc (\S+).*/,'Rust $1').replace(/^(cancho \S+).*/,'$1').replace(/Apple clang version (\S+).*/,'clang $1').split(' darwin')[0]); must(ver.length===4,'four versions');
+chrome('cancho','Real output · 13 Dec 2026 · '+ver.join(' · ')); $('#tag').style.fontSize='24px';
+let s;
+// hook: more code than anyone reads
+s=scene(-1,7); for(let i=0;i<40;i++){const e=add(`<div class="abs doc" style="left:${60+i%10*182}px;top:${100+(i/10|0)*196}px">${[90,60,78,45,84,66].map((w,k)=>`<i style="width:${(w+i*17+k*11)%60+38}%"></i>`).join('')}</div>`,s);show(e,-.6+Math.pow(i/40,.6)*3.2,0,.3,16)}
+{const e=add('<div class="abs big" style="top:330px"><span style="background:var(--bg);box-shadow:0 0 0 44px var(--bg);border-radius:8px;display:inline-block">What does<br>all this code do?</span></div>',s);show(e,3.2,0)}
+cap(0,3,'AI agents now write more code than anyone can read.'); cap(3.2,6.8,'So how do you know what a program does, before you run it?');
+card('cancho','What is<br>cancho?','What it is, why it exists,<br>and how it is different',6.8,10.4);
+// what
+const H=F['hello.cho'], greet=H.slice(H.indexOf('fn greet'),H.indexOf('\n\nfn main'));
+s=scene(10.4,22.3); step(s,'','A language for native programs');
+code(s,greet,'left:100px;top:240px;width:1720px;font-size:39px;line-height:1.6;padding:34px 52px',[['io: &!i Io','hi',17.4,22],['[io_write]','hi',17.4,22]]);
+term(s,STEP('$OUT/hello').command.split(' && ')[0].replace(' -o $OUT/hello','')+' && ./hello',`<span class="g">${esc(STEP('$OUT/hello').output[0])}</span>`,13.6,'left:100px;top:630px;width:1720px;font-size:38px;padding:30px 52px');
+cap(10.6,13.4,'cancho is a programming language.'); cap(13.6,17.2,'It makes native programs, like C, Go and Rust.'); cap(17.4,22,'A function can only use what it is handed, and it has to say what it touches.');
+const A0=STEP('authority hello.cho').output; must(A0[1].trim()==='io_write'&&A0.some(l=>l.includes('the network')),'hello only prints');
+s=scene(22.2,28.6); step(s,'','Ask before you run it');
+term(s,STEP('authority hello.cho').command,esc(A0.join('\n')).replace('performs','<span class="g">performs</span>').replace('never touches','<span class="g">never touches</span>'),22.8,'left:100px;top:228px;width:1720px;font-size:36px;line-height:1.34;padding:34px 52px');
+cap(22.4,28.4,'So the compiler can tell you what the whole program can reach. Here: the console, nothing else.');
+// why
+s=scene(28.6,39); step(s,'','Why');
+show(add('<div class="abs" style="left:100px;top:240px;width:1700px;font-size:64px;font-weight:700;letter-spacing:-.035em;line-height:1.25">You should not have to read<br>what an agent wrote to trust it.</div>',s),28.9,0);
+show(add('<div class="abs q" style="left:100px;top:520px"><b>QUESTION 1</b>What can it touch<br>without saying so?</div>',s),33.4,0); show(add('<div class="abs q" style="left:980px;top:520px"><b>QUESTION 2</b>What can it<br>forget to clean up?</div>',s),35.2,0);
+cap(28.8,33.2,'That matters when nobody can read it all.'); cap(33.4,38.8,'Two questions show how cancho is different. We asked four languages.');
+// question 1: last line printed is the program's answer, and nothing else was printed after its code
+const red=l=>`<span class="new">${esc(l)}</span>`, last=c=>STEP(c).output.at(-1);
+const quiet=(c,n)=>must(STEP(c).exit===0&&STEP(c).output.length===n,c+' printed only its answer');
+s=scene(39,55.2); step(s,1,'Can it read a file and not say so?');
+let L=langs(s,[
+ ['C',`${esc(line('peek.c','long with_tax').replace(' {',''))}\n  ${red('fopen("secret.txt", "r")')}`],
+ ['Go',`${esc(line('peek.go','func withTax').replace(' {',''))}\n  ${red(line('peek.go','ReadFile'))}`],
+ ['Rust',`${esc(line('peek.rs','fn with_tax').replace(' {',''))}\n  ${red('std::fs::read("secret.txt")')}`],
+ ['cancho',`${esc(line('peek.cho','fn with_tax').replace(' {',''))}\n  ${red(line('peek.cho','fs_read'))}`]],39.4);
+must(F['peek.c'].includes('fopen("secret.txt", "r")')&&F['peek.rs'].includes('std::fs::read("secret.txt")'),'the reads');
+quiet('-Wextra peek.c',7); quiet('go run peek.go',5); quiet('rustc peek.rs',5); must(STEP('check peek.cho').exit===1,'refused');
+L.slice(0,3).forEach((e,i)=>verdict(e,44.2+i*.5,`runs: ${last(['-Wextra peek.c','go run peek.go','rustc peek.rs'][i])}, no warning`,'ran')); verdict(L[3],49.4,'✕ refused: it was never handed the files','stop');
+cap(39.2,44,'This helper adds tax to a price. It also reads a secret file.'); cap(44.2,49.2,'C, Go and Rust build it and run it. Nothing in the signature says so.'); cap(49.4,55,'In cancho there is no way to open a file that nobody handed you.');
+// question 2
+s=scene(55.2,73.4); step(s,2,'Can it forget to close a file?');
+L=langs(s,[
+ ['C',`${esc(line('leak.c','fopen'))}\n${esc(line('leak.c','fgetc').split(/\s{2,}/)[0])}`],
+ ['Go',`${esc(line('leak.go','os.Open').split(' //')[0])}\n${esc(line('leak.go','f.Read'))}`],
+ ['Rust',`std::fs::File::open("notes.txt")\n${esc(line('leak.rs','f.read'))}`],
+ ['cancho',`match ${esc(line('leak.cho','open_read').replace('match ','').replace(' {',''))}\n  ${esc(line('leak.cho','file_read(h'))}`]],55.6);
+quiet('-Wextra leak.c',2); quiet('go run leak.go',2); quiet('rustc leak.rs',2); must(F['leak.rs'].includes('std::fs::File::open("notes.txt")'),'the Rust open'); must(STEP('check leak.cho').exit===1&&F['closed.cho'].includes('file_close(file)'),'cancho asks for the close');
+verdict(L[0],58.6,'runs, no warning','ran'); verdict(L[1],59.1,'runs, no warning','ran'); verdict(L[2],62.8,'closes it for you, out of sight','fine'); verdict(L[3],67.2,'✕ refused, until you write the close','stop');
+cap(55.4,58.4,'This one opens a file, and never closes it.'); cap(58.6,62.6,'In C and Go it runs, with no warning from the compiler.'); cap(62.8,67,'Rust closes it for you. That is safe, but you do not see it.'); cap(67.2,73.2,'cancho asks you to write it. What you read is what happens.');
+// where the ideas come from
+s=scene(73.4,82.4); step(s,'','Known ideas, brought together');
+[['Ownership','what you open, you close, exactly once. Related: Rust, Austral'],['Permission','nothing is reachable unless it is handed over. Related: Austral'],['Effects','a function says what it touches. Related: Koka']].forEach(([a,b],i)=>show(add(`<div class="abs idea" style="left:${100+i*590}px;top:340px"><b>${a}</b>${b}</div>`,s),73.8+i*1.1,0));
+cap(73.6,82.2,'cancho puts them in one small language, made for code that agents write and machines check.');
+ending('You don’t have to<br>read it all.<br>Ask it.',82.4);
+capsOff([[6.8,10.4],[82.4]]); DURATION=91; ready();
+</script></body></html>

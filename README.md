@@ -1,39 +1,38 @@
 # cancho-videos
 
-The videos of [cancho](https://cancho.dev) and its siblings: the files, the commands and the complete output behind each one. What there is and what is next: [`SERIES.md`](SERIES.md).
+The videos of [cancho](https://cancho.dev) and what is built with it, with the code behind each one. The list, by topic: [`SERIES.md`](SERIES.md).
 
-Every topic is two videos, and the text behind them:
-
-| | For people: `human.html` | The proof: `terminal.json` + the recording | For agents to read: `agent.md`, `agent.json` |
-|---|---|---|---|
-| What | a 60 to 90 second story, one idea per screen | the commands typed and run in a real terminal, in real time | every command and its complete output |
-| Output | `out/<name>.mp4` and `.srt` | `out/<name>-terminal.mp4` | in the folder |
-| Kept true by | `check.py`: the claims held to `agent.json` | every command and output line of `agent.json` has to be in the recording, in order | being the run |
-
-In the terminal video only the typing, the grey lines and the grey `exit` line are the script's (`kit/session.py`). The cards before
-and after are added. Nothing is sped up or cut inside the session; a recording that starts or ends early says so in `terminal.json` (`from`, `to`).
+## Run what you saw
 
 ```sh
-CANCHO=<compiler> python3 kit/record_run.py <name>    # from steps.json: runs it, writes agent.* and run.js
-python3 kit/agent_demo.py <name>/source/<file>.cast <name>/agent "<title>"   # or from a terminal recording
-CANCHO=<compiler> kit/record_terminal.sh <name>       # the same steps on camera
-python3 kit/render.py <name> --terminal             # out/<name>-terminal.mp4
-python3 kit/render.py <name>                        # out/<name>.mp4 and .srt
-python3 kit/render.py <name> --stills 5,18,42 <dir>  # look before rendering
+curl -fsSL https://raw.githubusercontent.com/alpibrusl/cancho/main/scripts/install.sh | sh -s 0.1.2
+git clone https://github.com/alpibrusl/cancho-videos
+sh cancho-videos/language/what-is-cancho/demo.sh
 ```
 
-Needs Python with `playwright` (and its chromium), `ffmpeg` and `asciinema`.
+Each `demo.sh` is a plain shell script that shows a command, runs it and prints what it says. It writes only in a temporary folder, and its first lines say what it needs. The terminal video is a recording of that script, and nothing in it is sped up or cut.
+
+| In a folder | What it is |
+|---|---|
+| `demo.sh`, and the programs beside it | the commands of the video |
+| `expected.txt` | everything the script printed: the text to read, for people and agents. CI runs the script again on Linux and compares |
+| `terminal.cast` | the recording ([asciinema](https://asciinema.org) plays it) |
+| `human.html` | the animated video. The code and output it shows come from the files above, and it does not render if they say something else |
+| `video.json` | titles, descriptions, and the cards of the terminal video |
+
+`os/hostile-note` ran on a Raspberry Pi 4: its script is `demo1.sh` in [cancho-os](https://github.com/alpibrusl/cancho-os).
+
+## Make one
+
+```sh
+kit/verify.sh language/quick-start --write   # run demo.sh, keep what it prints as expected.txt
+kit/record.sh language/quick-start           # the same script on camera
+python3 kit/render.py language/quick-start   # both videos, into out/ (not in git)
+kit/youtube.sh upload language/quick-start   # private, the terminal video first; its first lines say what it needs
+```
+
+Rendering needs Python with `playwright` (and its chromium), `ffmpeg` and `asciinema`. `render.py <video> --stills 5,18 <dir>` is a quick look.
+
+The style for people: a hook (6 s), the title card, the story, the proof, one takeaway, and the closing card with the terminal video on its right (the YouTube end-screen element goes there: left 56%, top 35%, width 40%). Captions stay in the bottom strip, under 15 words. Green is allowed, red is refused. The top right says what the picture is: which versions, which machine, which date.
 
 Licence EUPL-1.2, copyright Alpibru S.L. ([`LICENSE`](LICENSE)); [`THIRD_PARTY.md`](THIRD_PARTY.md) for the fonts and the picture.
-
-`out/` is not in git: render it.
-
-Uploading a pair: `kit/youtube.sh` does it (private first, then `publish`); its first lines say what it needs. By hand, the terminal video first, then the human one with an end-screen video element on the picture of the
-closing card (left 56%, top 35%, width 40%). The terminal video's link is also the first line of the description and a pinned comment.
-
-Style for people: hook (6 s), title card (4 s), the story, the proof, one takeaway, closing card (9 s, the terminal video
-on its right side). Cream for the story, navy and the stones for the cards; blue is what was lent, green allowed, red
-refused. Captions stay in the bottom strip, under 15 words. The top right says what the picture is: a real run or a
-simulation, which machine, which date, and whether the agent was a model or a script.
-
-`kit/assets`: fonts under the SIL OFL (`OFL-*.txt`); `stones.jpg` is AI-generated (see cancho-www `THIRD_PARTY.md`).

@@ -1,0 +1,19 @@
+name: demos
+# every demo of a video runs again, on another machine, and has to print what the video shows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule: [{cron: '23 4 * * 1'}]
+permissions:
+  contents: read
+jobs:
+  demos:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.27.4', cache: false}
+      - run: rustup toolchain install 1.98.1 --profile minimal && rustup default 1.98.1
+      - run: curl -fsSL https://raw.githubusercontent.com/alpibrusl/cancho/main/scripts/install.sh | sh -s 0.1.2
+      - run: PATH="$HOME/.local/bin:$PATH" kit/verify.sh

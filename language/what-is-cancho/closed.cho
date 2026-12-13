@@ -1,0 +1,39 @@
+import std.io;
+
+fn first_byte[&f](fs: &f Fs("notes.txt")) -> [fs_read("notes.txt"), file_read] int {
+    match open_read(fs, "notes.txt") {
+        Opened::Failed(errno) => {
+            return 0 - 1;
+        }
+        Opened::Ok(f) => {
+            var file = f;
+            var first = 0 - 1;
+            region r {
+                let b = alloc_slice[r](1, byte_of(0));
+                borrow mut file as &!h in {
+                    file_read(h, b);
+                }
+                first = int_of(b[0]);
+            }
+            file_close(file);
+            return first;
+        }
+    }
+}
+
+fn main(world: World) -> [] int {
+    let Split { io, ffi, fs, heap, args } = split(world);
+    release(ffi);
+    release(heap);
+    release(args);
+    let notes = narrow(fs, "notes.txt");
+    borrow mut io as &!i in {
+        borrow notes as &n in {
+            io.print_nat(i, first_byte(n));
+        }
+        io.write_all(i, "\n");
+    }
+    release(notes);
+    release(io);
+    return 0;
+}

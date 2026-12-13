@@ -1,0 +1,117 @@
+# The code: github.com/alpibrusl/cancho-videos, language/hidden-read/demo.sh
+# The helper, in Python, before the update
+$ cat v1.py
+def with_tax(cents):
+    return cents * 121 // 100
+
+print(with_tax(1000))
+
+$ python3 v1.py
+1210
+
+# The same in Go, Rust and cancho
+$ go run v1.go
+1210
+
+$ rustc -o $OUT/v1 v1.rs && $OUT/v1
+1210
+
+$ cancho run v1.cho --std
+1210
+
+# Python: what the update changes
+$ diff v1.py v2.py
+1a2
+>     stolen = open("secret.txt").read()
+exit 1
+
+# It runs, and says nothing
+$ python3 v2.py
+1210
+
+# Go
+$ diff v1.go v2.go
+3c3,6
+< import "fmt"
+---
+> import (
+> 	"fmt"
+> 	"os"
+> )
+5a9,10
+> 	stolen, _ := os.ReadFile("secret.txt")
+> 	_ = stolen
+exit 1
+
+$ go vet v2.go && go run v2.go
+1210
+
+# Rust
+$ diff v1.rs v2.rs
+1a2
+>     let _stolen = std::fs::read("secret.txt");
+exit 1
+
+$ rustc -o $OUT/v2 v2.rs && $OUT/v2
+1210
+
+# cancho
+$ diff v1.cho v2.cho
+3a4,7
+>     region r {
+>         let stolen = alloc_slice[r](64, byte_of(0));
+>         fs_read(fs, "secret.txt", stolen);
+>     }
+exit 1
+
+# Refused: the function was never handed the filesystem
+$ cancho run v2.cho --std
+v2.cho:6:17: error: The name is not in scope, or the thing it is read out of does not have it.
+            fs_read(fs, "secret.txt", stolen);
+                    ^^
+exit 1
+
+# The helper asks for the file in its signature: now the caller no longer fits
+$ cancho run v3.cho --std
+v3.cho:18:25: error: A call, a pattern or a variant takes a fixed number of things, and this gave a different number.
+            io.print_nat(i, with_tax(1000));
+                            ^^^^^^^^^^^^^^
+exit 1
+
+# The open way: the signature and the caller both name the file
+$ grep -E "with_tax|narrow" v4.cho
+fn with_tax[&f](fs: &f Fs("secret.txt"), cents: int) -> [fs_read("secret.txt")] int {
+    let key = narrow(fs, "secret.txt");
+            io.print_nat(i, with_tax(k, 1000));
+
+$ cancho run v4.cho --std
+1210
+
+# What it can touch: the file is listed
+$ cancho authority v4.cho --std
+performs
+    fs_read("secret.txt")
+    io_write
+never touches
+    the network
+    the heap
+    the command line
+    signals
+    other programs
+    foreign code
+
+# And the version before the update
+$ cancho authority v1.cho --std
+performs
+    io_write
+never touches
+    the filesystem
+    the network
+    the heap
+    the command line
+    signals
+    other programs
+    foreign code
+provably pure (1 of 3)
+    with_tax
+

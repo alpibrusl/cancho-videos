@@ -1,0 +1,25 @@
+{
+ "name": "cancho",
+ "tags": [
+  "cancho",
+  "programming language",
+  "systems programming",
+  "Rust",
+  "Go",
+  "C",
+  "capabilities",
+  "AI agents"
+ ],
+ "human": {
+  "title": "What is cancho? A language that says what a program can touch",
+  "description": "What cancho is, why it exists, and how it differs from C, Go and Rust.\n\ncancho is a programming language for native programs. A function can only use what it is handed, it has to say what it touches, and what it opens it has to close. The compiler checks all three, so you can ask a program what it can reach before you run it.\n\nThe same small programs in C, Go, Rust and cancho: which ones can read a file without saying so, and which can forget to close one. Compared with each language's own compiler and default warnings.\n\nRecorded with cancho 0.1.2."
+ },
+ "terminal": {
+  "title": "What is cancho? The real commands (C, Go, Rust and cancho)",
+  "description": "Every command behind \"What is cancho?\", in real time: the same small programs in C, Go, Rust and cancho, built and run.\n\nRecorded on macOS, 13 December 2026.",
+  "h1": "What is cancho?<br>The proof",
+  "p": "Every command, in a real terminal",
+  "tag": "Terminal recording · real time · 13 Dec 2026",
+  "picture": 20
+ }
+}

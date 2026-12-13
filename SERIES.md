@@ -1,39 +1,81 @@
-# The series
+# The videos, by topic
 
-Every entry is two videos of the same commands: a short one for people, and the terminal recording that proves it. `agent.md` and `agent.json` carry the text.
-State: **made**, **footage** (a recording exists), **idea** (the run has to be made first).
+Each entry is two videos of the same commands: a short one for people, and the terminal recording that proves it. Every topic opens with the same three questions: what it is, why it exists, and how it is different from what people use today.
 
-| Kind | Job | Length | Shape |
-|---|---|---|---|
-| Story | Why this matters | 60-90 s | hook, title, story, proof, takeaway |
-| Quick start | From nothing to a first result | 60-90 s | the result first, then numbered steps, one command each |
-| Side by side | What is different, fairly | 60-90 s | the same task in each, same beat, then who else can do it |
-| How to | One real task to the end | 3-5 min | numbered steps, with chapters |
-| What's new | One release | 30-45 s | three things, each shown working |
+**made**: rendered, with its script here. **next**: being made. **planned**: the script has to be written and run first; its title may change with what the run shows.
 
-## Entries
+## 1. The language: cancho
 
-| Kind | Entry | With | State |
-|---|---|---|---|
-| Story | The hostile note | cancho-os | made |
-| Story | A swarm of agents, one shop | cancho-db | footage |
-| Story | One agent approves another's tool | cancho-os | footage |
-| Story | Who said yes? Two boards, one chain | cancho-os | footage |
-| Quick start | Your first program | cancho | made |
-| Quick start | Boot it on a Raspberry Pi | cancho-os | idea |
-| Quick start | A database with branches and tokens | cancho-db | idea |
-| Quick start | Give your agent safer file tools | cancho-tools | idea |
-| Quick start | Run a model on your Mac | cancho-gpu | idea |
-| Side by side | The hidden read | cancho, Python, Go, Rust | made |
-| Side by side | The same injected update | cancho-db, PostgreSQL, Dolt | footage |
-| Side by side | The same cache, what each can reach | cancho-cache, Redis | idea |
-| Side by side | The same proxy config | cancho-gateway, nginx, Caddy, Envoy | idea; configs in its `bench/conf` |
-| Side by side | The same API | cancho-web, FastAPI | idea |
+| # | Video | Kind | Beside | State |
+|---|---|---|---|---|
+| 1 | [What is cancho?](language/what-is-cancho) What, why, and two questions asked of four languages | intro | C, Go, Rust | made |
+| 2 | [Quick start](language/quick-start) Install, write, run, ask what it can touch | quick start | | made |
+| 3 | [The hidden read](language/hidden-read) A dependency's update also reads your secrets | side by side | Python, Go, Rust | made |
+| 4 | Lend it one folder: a program that can read one place and no other | how to | Go, Rust | next |
+| 5 | Errors an agent can fix: refused, read as data, repaired, accepted | how to | Rust | next |
+| 6 | A number too big, an index too far: what happens | side by side | C, Go, Rust | planned |
+| 7 | A dependency is a hash: pin it, change it, see it caught | how to | Go, npm | planned |
+| 8 | How fast is it? The same algorithms, the same checks | side by side | C, Rust | planned |
+| 9 | From source to program with no LLVM: the native backend | story | | planned |
+| 10 | Build a real tool, start to finish | how to, 3-5 min | | planned |
 
-## Rules for a side by side
+## 2. The operating system: cancho-os
 
-1. The same task, and the other side set up the way its own documentation recommends.
-2. Versions and date on screen; every file and command in the terminal video and the text, so anyone can run it again.
-3. Say what the others do well, and which other tools solve it. Where cancho loses a number, the number stays.
-4. One claim per video. Not a feature table: those go stale.
+| # | Video | Kind | Beside | State |
+|---|---|---|---|---|
+| 1 | What is cancho-os? | intro | Linux, containers | planned |
+| 2 | Boot it on a Raspberry Pi | quick start | | planned |
+| 3 | [The hostile note](os/hostile-note) An agent obeys the wrong instructions | story | | made |
+| 4 | The same hostile note in a container and on cancho-os | side by side | Docker | planned |
+| 5 | One agent approves another's tool | story | | planned |
+| 6 | Who said yes? Two boards, one chain | story | | planned |
+
+## 3. Data: cancho-db, cancho-table
+
+| # | Video | Kind | Beside | State |
+|---|---|---|---|---|
+| 1 | What is cancho-db? | intro | PostgreSQL, Dolt | planned |
+| 2 | A database with branches and tokens | quick start | | planned |
+| 3 | The same injected update | side by side | PostgreSQL, Dolt | planned |
+| 4 | A swarm of agents, one shop | story | | planned |
+| 5 | Ask a table a question: cancho-table | quick start | | planned |
+
+## 4. Agents at work: cancho-tools, cancho-code, cancho-agent, cancho-token
+
+| # | Video | Kind | Beside | State |
+|---|---|---|---|---|
+| 1 | Tools made for agents | intro | the usual shell tools | planned |
+| 2 | Give your agent safer file tools | quick start | | planned |
+| 3 | An agent writes a cancho program | story | | planned |
+| 4 | A token that says what its holder may do | how to | API keys | planned |
+
+## 5. Services: cancho-web, cancho-gateway, cancho-cache, cancho-mqtt, cancho-hooks
+
+| # | Video | Kind | Beside | State |
+|---|---|---|---|---|
+| 1 | Servers that say what they can reach | intro | | planned |
+| 2 | Your first API with cancho-web | quick start | FastAPI | planned |
+| 3 | The same proxy configuration | side by side | nginx, Caddy, Envoy | planned |
+| 4 | The same cache, what each can reach | side by side | Redis | planned |
+
+## 6. Models and numbers: cancho-gpu, cancho-ml, cancho-stats, cancho-plot, cancho-opt
+
+| # | Video | Kind | Beside | State |
+|---|---|---|---|---|
+| 1 | Models and mathematics in cancho | intro | | planned |
+| 2 | Run a model on your Mac | quick start | Ollama | planned |
+
+## 7. The physical world: cancho-robot, cancho-hdl
+
+| # | Video | Kind | Beside | State |
+|---|---|---|---|---|
+| 1 | A robot arm with a safety core | intro | | planned |
+| 2 | From cancho to an FPGA | quick start | | planned |
+
+## Rules
+
+1. **Anyone can run it.** The recording is `demo.sh`, typed slowly. The same script, without the typing, is what `kit/verify.sh` runs and what CI compares with `expected.txt`. A video that needs a board says which one, and links the script in that repository.
+2. The same task on every side, set up the way each one's own documentation recommends. Versions and date on screen.
+3. Say what the others do well, and who else solves it. Where cancho loses a number, the number stays.
+4. One claim a video. Not a feature table: those go stale.
 5. Record again when either side has a new major version, or take the video down.

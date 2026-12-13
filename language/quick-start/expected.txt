@@ -1,0 +1,74 @@
+# The code: github.com/alpibrusl/cancho-videos, language/quick-start/demo.sh
+# Install, into an empty home folder with .local/bin on the PATH
+$ curl -fsSL https://raw.githubusercontent.com/alpibrusl/cancho/main/scripts/install.sh | sh -s 0.1.2
+installed cancho 431f76288e9bbcfa361f608e1355b55b2de25523 to $HOME/.local/bin/cancho
+
+# A whole program
+$ cat greet.cho
+import std.io;
+
+fn greet[&i, &r](io: &!i Io, name: &r [byte]) -> [io_write] int {
+    io.write_all(io, "Hello, ");
+    return io.write_all(io, name);
+}
+
+fn main(world: World) -> [] int {
+    let Split { io, ffi, fs, heap, args } = split(world);
+    release(ffi);
+    release(fs);
+    release(heap);
+    release(args);
+
+    borrow mut io as &!i in {
+        greet(i, "cancho\n");
+    }
+    release(io);
+    return 0;
+}
+
+# Run it
+$ cancho run greet.cho --std
+Hello, cancho
+
+# Ask what it can touch, without running it
+$ cancho authority greet.cho --std
+performs
+    io_write
+never touches
+    the filesystem
+    the network
+    the heap
+    the command line
+    signals
+    other programs
+    foreign code
+
+# Now claim that greet touches nothing
+$ diff greet.cho silent.cho
+3c3
+< fn greet[&i, &r](io: &!i Io, name: &r [byte]) -> [io_write] int {
+---
+> fn greet[&i, &r](io: &!i Io, name: &r [byte]) -> [] int {
+exit 1
+
+# The compiler refuses
+$ cancho check silent.cho --std
+silent.cho:3:1: error: Every effect a function's body performs appears in its row, and a function performs what the capability it was lent authorises.
+    fn greet[&i, &r](io: &!i Io, name: &r [byte]) -> [] int {
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+exit 1
+
+# The same refusal, as data
+$ cancho check silent.cho --std --output json
+{
+  "refused": [
+    {
+      "rule": "effect-not-declared",
+      "message": "Every effect a function's body performs appears in its row, and a function performs what the capability it was lent authorises.",
+      "explanation": "Every effect a function's body performs appears in its row, and a function performs what the capability it was lent authorises.",
+      "position": { "file": "silent.cho", "line": 3, "column": 1 }
+    }
+  ]
+}
+exit 1
+

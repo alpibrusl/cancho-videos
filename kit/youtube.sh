@@ -1,6 +1,8 @@
 #!/bin/sh
 # Puts a pair of videos on YouTube. Needs curl, jq and openssl. Nothing is public until `publish`.
 #
+#   <name> is the folder, for example language/quick-start
+#
 #   kit/youtube.sh login              once: opens Google's consent page in your browser, you paste back the address it ends at
 #   kit/youtube.sh upload <name>      the terminal video, then the human one with the terminal's link in its description; both PRIVATE
 #   kit/youtube.sh publish <name>     makes both public, and leaves a comment with the link on the human one
@@ -55,11 +57,11 @@ login() {
   echo "logged in"
 }
 
-# meta <human|terminal> <terminal link>: what YouTube is told about a video, out of <name>/youtube.json
+# meta <human|terminal> <terminal link>: what YouTube is told about a video, out of <name>/video.json
 meta() {
-  jq --arg k "$1" --arg link "$2" '{snippet: {title: .[$k].title, description: ((if $link != "" then "The real commands: " + $link + "\n\n" else "" end) + .[$k].description),
+  jq --arg k "$1" --arg link "$2" --arg where "$NAME" '{snippet: {title: .[$k].title, description: ((if $link != "" then "The real commands: " + $link + "\n\n" else "" end) + .[$k].description + "\n\nRun it yourself, code and complete output: https://github.com/alpibrusl/cancho-videos/tree/main/" + $where + "\ncancho: https://cancho.dev\nSource: https://github.com/alpibrusl/" + .name),
       tags: .tags, categoryId: "28", defaultLanguage: "en"},
-    status: {privacyStatus: "private", selfDeclaredMadeForKids: false, containsSyntheticMedia: false, license: "youtube", embeddable: true}}' "$D/youtube.json"
+    status: {privacyStatus: "private", selfDeclaredMadeForKids: false, containsSyntheticMedia: false, license: "youtube", embeddable: true}}' "$D/video.json"
 }
 # send <human|terminal> <file> <terminal link>: prints the new video's id
 send() {
@@ -73,8 +75,8 @@ save() { jq "$@" "$D/uploaded.json" > "$WORK/up" && cat "$WORK/up" > "$D/uploade
 
 cmd=${1:-}; [ "$cmd" = login ] && { login; exit; }
 NAME=${2:-}; D=$ROOT/$NAME; H=$ROOT/out/$NAME.mp4; T=$ROOT/out/$NAME-terminal.mp4
-case $cmd in upload|publish) ;; *) sed -n '2,7p' "$0"; exit 2 ;; esac
-[ -n "$NAME" ] && [ -f "$D/youtube.json" ] || die "no $NAME/youtube.json"
+case $cmd in upload|publish) ;; *) sed -n '2,9p' "$0"; exit 2 ;; esac
+[ -n "$NAME" ] && [ -f "$D/video.json" ] || die "no $NAME/video.json"
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 
 if [ "$cmd" = upload ]; then
