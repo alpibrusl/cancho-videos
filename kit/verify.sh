@@ -6,8 +6,8 @@ set -eu
 cd "$(dirname "$0")/.."
 ok=0
 for d in ${1:-$(ls -d */*/demo.sh | xargs -n 1 dirname)}; do
-  # the temporary home of a demo that installs has another name every time
-  NO_VERSIONS=1 sh "$d/demo.sh" 2>&1 | sed 's#/[^ ]*/home/\.local#$HOME/.local#g' > "${TMPDIR:-/tmp}/said.$$" || true
+  # the temporary home of a demo that installs has another name every time, and the installer's advice depends on the machine
+  NO_VERSIONS=1 sh "$d/demo.sh" 2>&1 | sed -e 's#/[^ ]*/home/\.local#$HOME/.local#g' -e '/^ready: /d' -e '/^note: /d' > "${TMPDIR:-/tmp}/said.$$" || true
   if [ "${2:-}" = --write ]; then cat "${TMPDIR:-/tmp}/said.$$" > "$d/expected.txt"; fi
   if diff "$d/expected.txt" "${TMPDIR:-/tmp}/said.$$"; then echo "same: $d"; else echo "DIFFERENT: $d"; ok=1; fi
   rm "${TMPDIR:-/tmp}/said.$$"

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Lend it one folder: every command of the video. Run it yourself: sh demo.sh
-# Three programs print a report from the folder `reports`, chosen by whoever asks. Needs cancho 0.1.2, a C compiler and Go 1.25 or newer.
+# Three programs print a report from the folder `reports`, chosen by whoever asks. Needs cancho 0.1.2 and Go 1.25 or newer (on macOS, also Apple's command line tools).
 cd "$(dirname "$0")" && . ../../kit/demo.sh
 versions 'cancho --version' 'go version'
 
@@ -21,7 +21,7 @@ refused '$OUT/root shortcut.txt'
 
 say 'cancho: the function is handed one open folder, and no other way to the disk'
 run 'grep -nE "^fn show|narrow|open_dir" show.cho'
-run 'cancho build show.cho --std -o $OUT/show'
+run 'cancho build show.cho --std --backend native -o $OUT/show'
 run '$OUT/show monday.txt'
 refused '$OUT/show ../secret.txt'
 refused '$OUT/show shortcut.txt'
