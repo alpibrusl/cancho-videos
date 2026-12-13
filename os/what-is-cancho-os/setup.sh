@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds cancho-os with cancho and nothing else, and starts it in QEMU with the card demo.sh uses.
-#   sh setup.sh build           clones cancho-os and what it is built from, at fixed commits, into $SRC (about half a minute after the clones)
+#   sh setup.sh build           clones cancho-os and what it is built from, at fixed commits, into $SRC (about a minute after the clones, checks included)
 #   sh setup.sh start <dir>     a card, two SSH keys and the kernel running, all in <dir>; its process number is <dir>/pid
 # Needs cancho 0.1.2, git, qemu-system-aarch64, mtools and ssh.
 set -eu
