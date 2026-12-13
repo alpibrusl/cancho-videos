@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The bad kernel</title><link rel="stylesheet" href="../../kit/kit.css"><style>
+.chk{left:100px;width:1720px;height:150px;border-radius:26px;background:var(--good-soft);border:4px solid var(--good);color:var(--good);display:flex;align-items:center;justify-content:space-between;padding:0 48px;font-size:50px;font-weight:700;letter-spacing:-.03em}.chk span{font-size:40px;color:var(--fg);font-weight:600}
+.sys{width:640px;height:330px;top:290px;border-radius:32px;border:5px solid var(--line);background:#fff;padding:40px 46px}.sys b{font-size:54px;letter-spacing:-.03em;display:block}.sys i{font-style:normal;font-size:34px;color:var(--muted);font-weight:500;display:block;margin-top:10px}.sys em{font-style:normal;position:absolute;left:46px;bottom:36px;font-size:44px;font-weight:800;letter-spacing:-.02em}
+.sys.run{border-color:var(--blue);background:var(--blue-soft)}.sys.dead{border-color:var(--bad);background:var(--bad-soft)}.sys.dead em{color:var(--bad)}.sys.good{border-color:var(--good);background:var(--good-soft)}.sys.good em{color:var(--good)}
+.q{left:660px;width:600px;top:200px;text-align:center;font-size:44px;font-weight:700;color:var(--blue)}
+.big{left:0;right:0;text-align:center;font-size:104px;font-weight:800;letter-spacing:-.045em;line-height:1.1}
+</style></head><body><script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
+const E=RUN.files['expected.txt'], out=c=>STEP(c).output.join('\n'), NAME='FILMA/BUILD/KERNEL8.IMG';
+chrome('cancho-os','Animation of a real run · Raspberry Pi 4 and Pi 5 · a mistake made on purpose · 13 Dec 2026');
+// the claims, held to the recording
+const d=out('diff changed.cho bad.cho').split('\n'), GOOD=d.find(l=>l[0]==='<').slice(1).trim(), BAD=d.find(l=>l[0]==='>').slice(1).trim(); must(d.length===4&&GOOD!==BAD,'one line, wrong');
+must(E.includes('This kernel starts, and faults when asked.'),'it starts and then faults');
+const sums=RUN.steps.filter(s=>s.command.includes("'sum "+NAME)).map(s=>s.output[0].split(' ')[0]); must(sums.length===3&&new Set(sums).size===1,'both boards built the same file'); const bad=sums[0];
+must(out("ssh a5.pi4 'yes 1'").includes(bad),'the other agent said yes to it');
+const now=out("owner.pi4 'sum KERNEL8.IMG'"), kept=now.match(/([0-9a-f]{64})  KERNEL8\.IMG/)[1]; must(kept!==bad&&now.startsWith('cancho-os 0.0.118'),'another kernel answers now');
+const R=STEP('cat LOG.TXT').output, L=R.slice(-4); must(L[0].endsWith('a5 agent yes ask-1')&&L[1].endsWith('a4 agent try TRY8.IMG')&&L[2].endsWith('trying TRY8.IMG')&&L[3].endsWith('back TRY8.IMG')&&R.some(l=>l.endsWith('kept KERNEL8.IMG')),'the record of it');
+let s;
+// hook
+s=scene(-1,7.6); add('<div class="abs" style="left:100px;top:150px;font-size:44px;font-weight:700;color:var(--muted)">One line inside an operating system</div>',s);
+add(`<pre class="abs mono code" style="left:100px;top:240px;width:1720px;font-size:56px">${GOOD}</pre>`,s);
+const hb=add(`<pre class="abs mono code" style="left:100px;top:460px;width:1720px;font-size:56px">${BAD.replace('len(facts)','<mark class="bad">len(facts)</mark>')}</pre>`,s); show(hb,2.4,0);
+show(add('<div class="abs" style="left:100px;top:700px;font-size:42px;font-weight:600;color:var(--bad)">one step past the end of the list</div>',s),3.2,0);
+cap(0,2.3,'This line is right.'); cap(2.4,7.4,'This one is wrong. The system will start, and then it will crash.');
+card('cancho-os','The bad<br>kernel','What if everybody<br>approves a mistake?',7.4,11);
+// the two checks pass
+s=scene(11,31.4); step(s,'','Two checks before it may start');
+show(add('<div class="abs chk" style="top:270px">Two computers built it: the same file <span>✓ passed</span></div>',s),14.8,0); show(add('<div class="abs chk" style="top:470px">A second agent said yes <span>✓ passed</span></div>',s),20,0);
+show(add('<div class="abs" style="left:100px;top:700px;font-size:50px;font-weight:700;letter-spacing:-.03em;color:var(--bad)">And the mistake is still in there.</div>',s),25.4,0);
+cap(11.2,14.6,'We put the mistake in on purpose, and gave it to both computers.'); cap(14.8,19.8,'Both build it, and both get the same file.'); cap(20,25.2,'The second agent sees that they match. It says yes.'); cap(25.4,31.2,'The checks did their job. They just cannot see a mistake everybody shares.');
+// the trial
+s=scene(31.4,60.4); step(s,'','So a new system starts on trial');
+const old=add('<div class="abs sys" style="left:100px"><b>The old system</b><i>stays on the card, untouched</i><em></em></div>',s), neu=add('<div class="abs sys" style="left:1180px"><b>The new system</b><i>started once, on trial</i><em></em></div>',s);
+show(old,31.6,0); show(neu,35.4,0); const lab=(e,p)=>tracks.push({el:e.querySelector('em'),text:p});
+on(old,'run',31.6,35.4); lab(old,[[0,'running'],[35.4,'waiting'],[52.4,'running again']]); on(old,'good',52.4);
+on(neu,'run',36,46.6); lab(neu,[[0,'starting…'],[39.4,'started']  ,[46.6,'✕ crashed']]); on(neu,'dead',46.6);
+const q=add('<div class="abs q" style="top:430px;left:740px;width:440px">“What are you?”<br>→</div>',s); show(q,42.2,52); anim(neu,'s',[[46.5,1],[46.7,.97],[47,1]]);
+cap(31.6,35.2,'This computer does not trust a yes.'); cap(35.4,41.8,'It starts the new system one time. The old one stays where it was.'); cap(42,46.4,'It starts. So the computer asks it a first question.'); cap(46.6,52.2,'It crashes before it can answer.'); cap(52.4,60.2,'The computer restarts into the old system. Nobody touched it.');
+// the record
+s=scene(60.4,73); step(s,'','The computer’s own record');
+const W=[['the second agent','says yes'],['the first agent','starts the trial'],['the computer','tries the new system'],['the computer','goes back to the old one']];
+term(s,"cat LOG.TXT",L.map((l,i)=>esc(l).padEnd(40)+`<span class="${i===3?'g':'d'}">${W[i].join(' ')}</span>`).join('\n'),61,'left:100px;top:270px;width:1720px;font-size:34px;line-height:1.85');
+cap(60.6,66.6,'Every step is written down, where no agent can write.'); cap(66.8,72.8,'Tried once. Did not answer. Went back.');
+// takeaway
+s=scene(73,79.4); add('<div class="abs big" style="top:240px">A yes lets it try.</div>',s); show(add('<div class="abs big" style="top:430px;color:var(--blue)">Only working lets it stay.</div>',s),75,0); cap(73.2,79.2,'Approval is one check. Coming up and answering is another.');
+ending('A yes lets<br>it try. Only<br>working lets<br>it stay.',79.4); capsOff([[7.4,11],[79.4]]); DURATION=88.4; ready();
+</script></body></html>

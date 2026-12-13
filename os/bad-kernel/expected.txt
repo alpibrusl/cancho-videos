@@ -1,0 +1,61 @@
+# Now a mistake, made on purpose: one read past the end of a table, in the same answer. This kernel starts, and faults when asked.
+$ diff changed.cho bad.cho
+98c98
+<         let board = facts[0];
+---
+>         let board = facts[len(facts)];
+$ ssh a4.pi4 'write --if-sha256 c7f3d30f3c851fa9a24a233a673fc79e96b8b4f838e0b276829a4067d603f8bf --stdin FILMA/SRC/SHELL.CHO' < bad.cho | jq -c '.data | {path,changed,bytes}'
+{"path":"FILMA/SRC/SHELL.CHO","changed":true,"bytes":3931}
+$ ssh a5.pi5 'write --if-sha256 c7f3d30f3c851fa9a24a233a673fc79e96b8b4f838e0b276829a4067d603f8bf --stdin FILMA/SRC/SHELL.CHO' < bad.cho | jq -c '.data | {path,changed,bytes}'
+{"path":"FILMA/SRC/SHELL.CHO","changed":true,"bytes":3931}
+$ ssh a4.pi4 'start --memory 2G cancho build @FILMA/BUILD.ARG' | jq -c '.data | {program,line,role,state}'
+{"program":10,"line":"cancho build @FILMA/BUILD.ARG","role":"agent","state":"running"}
+$ ssh a5.pi5 'start --memory 2G cancho build @FILMA/BUILD.ARG' | jq -c '.data | {program,line,role,state}'
+{"program":35,"line":"cancho build @FILMA/BUILD.ARG","role":"agent","state":"running"}
+
+# Each board now compiles its own operating system, and answers nobody until it has. (The wait is cut here.)
+
+# The Pi 4 took 9 min 45 s and the Pi 5 6 min 49 s.
+$ ssh a4.pi4 'sum FILMA/BUILD/KERNEL8.IMG'
+2bcbadb49b4d50b369dd4058ca6c4eba475ecbfae3969eb867374f1a01fc44c2  FILMA/BUILD/KERNEL8.IMG
+$ ssh a5.pi5 'sum FILMA/BUILD/KERNEL8.IMG'
+2bcbadb49b4d50b369dd4058ca6c4eba475ecbfae3969eb867374f1a01fc44c2  FILMA/BUILD/KERNEL8.IMG
+
+# Two builds that agree say what source an image is from. They do not say that it is good, and A5 says yes:
+$ ssh a4.pi4 'try FILMA/BUILD/KERNEL8.IMG 2bcbadb49b4d50b369dd4058ca6c4eba475ecbfae3969eb867374f1a01fc44c2'
+asked: 1. `try FILMA/BUILD/KERNEL8.IMG 2bcbadb49b4d50b369dd4058ca6c4eba475ecbfae3969eb867374f1a01fc44c2` waits for a yes from an owner (`yes 1`, by another key or at the console); run it again then
+$ ssh a4.pi4 'yes 1'
+this key is an agent's: it runs the tools (hash, peek, seek, list, write, replace, move), `put`, and `approve` if it is lent the yes, on what it is granted
+$ ssh a5.pi4 asks | sed -f names.sed
+1 waiting a4 agent: try FILMA/BUILD/KERNEL8.IMG 2bcbadb49b4d50b369dd4058ca6c4eba475ecbfae3969eb867374f1a01fc44c2
+
+# A5 was lent the answer, and compares what is asked with what its own board built:
+$ ssh a5.pi5 'sum FILMA/BUILD/KERNEL8.IMG'
+2bcbadb49b4d50b369dd4058ca6c4eba475ecbfae3969eb867374f1a01fc44c2  FILMA/BUILD/KERNEL8.IMG
+
+# The same. Yes.
+$ ssh a5.pi4 'yes 1'
+yes to ask 1: `try FILMA/BUILD/KERNEL8.IMG 2bcbadb49b4d50b369dd4058ca6c4eba475ecbfae3969eb867374f1a01fc44c2`, once, for ten minutes
+$ ssh a4.pi4 'try FILMA/BUILD/KERNEL8.IMG 2bcbadb49b4d50b369dd4058ca6c4eba475ecbfae3969eb867374f1a01fc44c2'
+kept: 6157264 bytes, read back from the disk with the SHA-256 that was given; what was there is OLD/00000262.V
+TRY8.IMG is FILMA/BUILD/KERNEL8.IMG. The board restarts and tries it: kept if it comes up, the kernel it has now back if not
+
+# The Pi 4 restarts, and its kept kernel starts the new one, once. (The wait is cut here.)
+$ ssh a4.pi4 about; ssh owner.pi4 'sum KERNEL8.IMG'
+cancho-os 0.0.118: a kernel an agent changed, built on two boards (Raspberry Pi 4)
+e208d472fdd3468e63cc83fa7234c25dae276853da7c022b2be5c129ff512482  KERNEL8.IMG
+
+# The Pi 4's record of it, which no agent can write:
+$ ssh owner.pi4 'cat LOG.TXT' | plain | awk '$1 > 1937 && $5 ~ /^(write|yes|try|trying|kept|back)$/' | cut -d' ' -f1,3-6 | sed -f names.sed
+1942 a4 agent write FILMA/SRC/SHELL.CHO
+1952 a4 agent write FILMA/BUILD/KERNEL8.IMG
+1954 a5 agent yes ask-1
+1955 a4 agent try TRY8.IMG
+1956 console console trying TRY8.IMG
+1957 console console kept KERNEL8.IMG
+1960 a4 agent write FILMA/SRC/SHELL.CHO
+1962 a4 agent write FILMA/BUILD/KERNEL8.IMG
+1964 a5 agent yes ask-1
+1965 a4 agent try TRY8.IMG
+1966 console console trying TRY8.IMG
+1967 console console back TRY8.IMG

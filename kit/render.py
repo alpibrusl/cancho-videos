@@ -33,7 +33,7 @@ def render(p, terminal):
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.add_init_script("window.RUN=" + json.dumps(RUN))
     pg.goto((root / "kit/terminal.html" if terminal else d / "human.html").as_uri())
-    if terminal: pg.evaluate("([s,c])=>{begin(s,c)}", [{**term, "name": video["name"], "where": where}, {"width": cast[0]["width"], "events": cast[1:]}])
+    if terminal: pg.evaluate("([s,c])=>{begin(s,c)}", [{**term, "name": video["name"], "where": where}, {"width": term.get("width", cast[0]["width"]), "events": cast[1:]}])
     pg.evaluate("document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode())))")
     assert not errs, errs
     dur = pg.evaluate("DURATION")

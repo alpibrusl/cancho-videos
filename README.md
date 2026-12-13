@@ -10,7 +10,7 @@ git clone https://github.com/alpibrusl/cancho-videos
 sh cancho-videos/language/what-is-cancho/demo.sh
 ```
 
-Each `demo.sh` is a plain shell script that shows a command, runs it and prints what it says. It writes only in a temporary folder, and its first lines say what it needs. The terminal video is a recording of that script, and nothing in it is sped up or cut.
+Each `demo.sh` is a plain shell script that shows a command, runs it and prints what it says. It writes only in a temporary folder, and its first lines say what it needs. The terminal video is a recording of that script, and nothing in it is sped up or cut. Where a board takes minutes to compile, the wait is cut, and the recording says so and how long it was.
 
 | In a folder | What it is |
 |---|---|
@@ -20,7 +20,7 @@ Each `demo.sh` is a plain shell script that shows a command, runs it and prints 
 | `human.html` | the animated video. The code and output it shows come from the files above, and it does not render if they say something else |
 | `video.json` | titles, descriptions, and the cards of the terminal video |
 
-`os/hostile-note` ran on a Raspberry Pi 4: its script is `demo1.sh` in [cancho-os](https://github.com/alpibrusl/cancho-os).
+The videos in `os` ran on real boards, and their scripts are in [cancho-os](https://github.com/alpibrusl/cancho-os): `demo1.sh` for `hostile-note` (a Raspberry Pi 4), and `demo-a.sh` for `two-boards` and `bad-kernel`, two parts of one recording (a Raspberry Pi 4 and a Pi 5).
 
 ## Make one
 
