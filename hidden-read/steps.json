@@ -1,0 +1,122 @@
+{
+ "title": "The hidden read: one changed helper in Python, Go, Rust and cancho",
+ "intro": "A helper computes a price with tax (v1). An update makes it read `secret.txt` as well (v2); nothing that calls it changes. What does each toolchain say?",
+ "note": "This is about what the language's own toolchain says by default. Other tools can catch this: containers and other sandboxes, code review, and for Go a capability analyser such as Capslock. In cancho a read can be added openly (v4): then it is in the signature, every caller has to hand the file over, and `cancho authority` lists it. Foreign code is the exception the report names: a program that can reach it is reported as unbounded.",
+ "versions": [
+  "python3 --version",
+  "go version",
+  "rustc --version",
+  "cancho --version"
+ ],
+ "files": [
+  "v1.py",
+  "v2.py",
+  "v1.go",
+  "v2.go",
+  "v1.rs",
+  "v2.rs",
+  "v1.cho",
+  "v2.cho",
+  "v3.cho",
+  "v4.cho",
+  "secret.txt"
+ ],
+ "steps": [
+  {
+   "id": "cat",
+   "why": "The helper, in Python, before the update",
+   "command": "cat v1.py"
+  },
+  {
+   "id": "py1",
+   "why": "Python, before",
+   "command": "python3 v1.py"
+  },
+  {
+   "id": "go1",
+   "why": "Go, before",
+   "command": "go run v1.go"
+  },
+  {
+   "id": "rs1",
+   "why": "Rust, before",
+   "command": "rustc -o $BUILD/v1 v1.rs && $BUILD/v1"
+  },
+  {
+   "id": "cho1",
+   "why": "cancho, before",
+   "command": "cancho run v1.cho --std"
+  },
+  {
+   "id": "dpy",
+   "why": "Python: what the update changes",
+   "command": "diff v1.py v2.py",
+   "exit": 1
+  },
+  {
+   "id": "py2",
+   "why": "Python, after: runs, and says nothing",
+   "command": "python3 v2.py"
+  },
+  {
+   "id": "dgo",
+   "why": "Go: what the update changes",
+   "command": "diff v1.go v2.go",
+   "exit": 1
+  },
+  {
+   "id": "go2",
+   "why": "Go, after: vet and run say nothing",
+   "command": "go vet v2.go && go run v2.go"
+  },
+  {
+   "id": "drs",
+   "why": "Rust: what the update changes",
+   "command": "diff v1.rs v2.rs",
+   "exit": 1
+  },
+  {
+   "id": "rs2",
+   "why": "Rust, after: no warning",
+   "command": "rustc -o $BUILD/v2 v2.rs && $BUILD/v2"
+  },
+  {
+   "id": "dcho",
+   "why": "cancho: what the update changes",
+   "command": "diff v1.cho v2.cho",
+   "exit": 1
+  },
+  {
+   "id": "cho2",
+   "why": "cancho, after: refused, the function was never handed the filesystem",
+   "command": "cancho run v2.cho --std",
+   "exit": 1
+  },
+  {
+   "id": "cho3",
+   "why": "cancho, the helper asks for the file in its signature: the caller no longer fits",
+   "command": "cancho run v3.cho --std",
+   "exit": 1
+  },
+  {
+   "id": "sig",
+   "why": "The open way: the signature and the caller both name the file",
+   "command": "grep -E 'with_tax|narrow' v4.cho"
+  },
+  {
+   "id": "cho4",
+   "why": "cancho, the caller hands the file over: it runs",
+   "command": "cancho run v4.cho --std"
+  },
+  {
+   "id": "auth4",
+   "why": "What v4 can touch: the file is listed",
+   "command": "cancho authority v4.cho --std"
+  },
+  {
+   "id": "auth1",
+   "why": "And the version before the update",
+   "command": "cancho authority v1.cho --std"
+  }
+ ]
+}

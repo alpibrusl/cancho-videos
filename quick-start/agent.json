@@ -1,0 +1,127 @@
+{
+ "schema": "cancho-demo.v1",
+ "title": "cancho quick start: write, run, ask what it can touch, and see a refusal",
+ "intro": "Install: `curl -fsSL https://raw.githubusercontent.com/alpibrusl/cancho/main/scripts/install.sh | sh` (Linux x86-64 or aarch64, macOS on Apple silicon; building a program needs clang 15 or newer). In this recording HOME is an empty temporary folder, and its `.local/bin` is on PATH.",
+ "recorded_unix": 1797151620,
+ "note": "`silent.cho` is `greet.cho` with one change: the row of `greet` says `[]` where it said `[io_write]`. Match on the rule tag in `--output json`, not on the sentence. `cancho agent-guidelines` prints the one page for writing cancho.",
+ "versions": [
+  "cancho 0.1.2 (rev 431f76288e9bbcfa361f608e1355b55b2de25523, host aarch64-apple-darwin)"
+ ],
+ "files": {
+  "greet.cho": "import std.io;\n\nfn greet[&i, &r](io: &!i Io, name: &r [byte]) -> [io_write] int {\n    io.write_all(io, \"Hello, \");\n    return io.write_all(io, name);\n}\n\nfn main(world: World) -> [] int {\n    let Split { io, ffi, fs, heap, args } = split(world);\n    release(ffi); release(fs); release(heap); release(args);\n\n    borrow mut io as &!i in {\n        greet(i, \"cancho\");\n    }\n    release(io);\n    return 0;\n}\n",
+  "silent.cho": "import std.io;\n\nfn greet[&i, &r](io: &!i Io, name: &r [byte]) -> [] int {\n    io.write_all(io, \"Hello, \");\n    return io.write_all(io, name);\n}\n\nfn main(world: World) -> [] int {\n    let Split { io, ffi, fs, heap, args } = split(world);\n    release(ffi); release(fs); release(heap); release(args);\n\n    borrow mut io as &!i in {\n        greet(i, \"cancho\");\n    }\n    release(io);\n    return 0;\n}\n"
+ },
+ "steps": [
+  {
+   "id": "install",
+   "why": "Install, into an empty home folder with .local/bin on the PATH",
+   "command": "curl -fsSL https://raw.githubusercontent.com/alpibrusl/cancho/main/scripts/install.sh | sh",
+   "exit": 0,
+   "output": [
+    "installed cancho 431f76288e9bbcfa361f608e1355b55b2de25523 to $HOME/.local/bin/cancho"
+   ]
+  },
+  {
+   "id": "version",
+   "why": "The version",
+   "command": "cancho --version",
+   "exit": 0,
+   "output": [
+    "cancho 0.1.2 (rev 431f76288e9bbcfa361f608e1355b55b2de25523, host aarch64-apple-darwin)"
+   ]
+  },
+  {
+   "id": "cat",
+   "why": "A whole program",
+   "command": "cat greet.cho",
+   "exit": 0,
+   "output": [
+    "import std.io;",
+    "",
+    "fn greet[&i, &r](io: &!i Io, name: &r [byte]) -> [io_write] int {",
+    "    io.write_all(io, \"Hello, \");",
+    "    return io.write_all(io, name);",
+    "}",
+    "",
+    "fn main(world: World) -> [] int {",
+    "    let Split { io, ffi, fs, heap, args } = split(world);",
+    "    release(ffi); release(fs); release(heap); release(args);",
+    "",
+    "    borrow mut io as &!i in {",
+    "        greet(i, \"cancho\");",
+    "    }",
+    "    release(io);",
+    "    return 0;",
+    "}"
+   ]
+  },
+  {
+   "id": "run",
+   "why": "Run it",
+   "command": "cancho run greet.cho --std",
+   "exit": 0,
+   "output": [
+    "Hello, cancho"
+   ]
+  },
+  {
+   "id": "authority",
+   "why": "Ask what it can touch, without running it",
+   "command": "cancho authority greet.cho --std",
+   "exit": 0,
+   "output": [
+    "performs",
+    "    io_write",
+    "never touches",
+    "    the filesystem",
+    "    the network",
+    "    the heap",
+    "    the command line",
+    "    signals",
+    "    other programs",
+    "    foreign code"
+   ]
+  },
+  {
+   "id": "diff",
+   "why": "Claim that greet touches nothing",
+   "command": "diff greet.cho silent.cho",
+   "exit": 1,
+   "output": [
+    "3c3",
+    "< fn greet[&i, &r](io: &!i Io, name: &r [byte]) -> [io_write] int {",
+    "---",
+    "> fn greet[&i, &r](io: &!i Io, name: &r [byte]) -> [] int {"
+   ]
+  },
+  {
+   "id": "refused",
+   "why": "The compiler refuses",
+   "command": "cancho check silent.cho --std",
+   "exit": 1,
+   "output": [
+    "silent.cho:3:1: error: Every effect a function's body performs appears in its row, and a function performs what the capability it was lent authorises.",
+    "    fn greet[&i, &r](io: &!i Io, name: &r [byte]) -> [] int {",
+    "    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+   ]
+  },
+  {
+   "id": "json",
+   "why": "The same refusal, as data",
+   "command": "cancho check silent.cho --std --output json",
+   "exit": 1,
+   "output": [
+    "{",
+    "  \"refused\": [",
+    "    {",
+    "      \"rule\": \"effect-not-declared\",",
+    "      \"message\": \"Every effect a function's body performs appears in its row, and a function performs what the capability it was lent authorises.\",",
+    "      \"explanation\": \"Every effect a function's body performs appears in its row, and a function performs what the capability it was lent authorises.\",",
+    "      \"position\": { \"file\": \"silent.cho\", \"line\": 3, \"column\": 1 }",
+    "    }",
+    "  ]",
+    "}"
+   ]
+  }
+ ]
+}

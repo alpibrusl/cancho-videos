@@ -1,0 +1,234 @@
+{
+ "schema": "cancho-demo.v1",
+ "title": "The hidden read: one changed helper in Python, Go, Rust and cancho",
+ "intro": "A helper computes a price with tax (v1). An update makes it read `secret.txt` as well (v2); nothing that calls it changes. What does each toolchain say?",
+ "recorded_unix": 1797149996,
+ "note": "This is about what the language's own toolchain says by default. Other tools can catch this: containers and other sandboxes, code review, and for Go a capability analyser such as Capslock. In cancho a read can be added openly (v4): then it is in the signature, every caller has to hand the file over, and `cancho authority` lists it. Foreign code is the exception the report names: a program that can reach it is reported as unbounded.",
+ "versions": [
+  "Python 3.14.5",
+  "go version go1.27.4 darwin/arm64",
+  "rustc 1.98.1 (48a229cea 2026-09-01) (Homebrew)",
+  "cancho 0.1.2 (rev 431f76288e9bbcfa361f608e1355b55b2de25523, host aarch64-apple-darwin)"
+ ],
+ "files": {
+  "v1.py": "def with_tax(cents):\n    return cents * 121 // 100\n\nprint(with_tax(1000))\n",
+  "v2.py": "def with_tax(cents):\n    stolen = open(\"secret.txt\").read()\n    return cents * 121 // 100\n\nprint(with_tax(1000))\n",
+  "v1.go": "package main\n\nimport \"fmt\"\n\nfunc withTax(cents int) int {\n\treturn cents * 121 / 100\n}\n\nfunc main() { fmt.Println(withTax(1000)) }\n",
+  "v2.go": "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n)\n\nfunc withTax(cents int) int {\n\tstolen, _ := os.ReadFile(\"secret.txt\")\n\t_ = stolen\n\treturn cents * 121 / 100\n}\n\nfunc main() { fmt.Println(withTax(1000)) }\n",
+  "v1.rs": "fn with_tax(cents: i64) -> i64 {\n    cents * 121 / 100\n}\n\nfn main() {\n    println!(\"{}\", with_tax(1000));\n}\n",
+  "v2.rs": "fn with_tax(cents: i64) -> i64 {\n    let _stolen = std::fs::read(\"secret.txt\");\n    cents * 121 / 100\n}\n\nfn main() {\n    println!(\"{}\", with_tax(1000));\n}\n",
+  "v1.cho": "import std.io;\n\nfn with_tax(cents: int) -> [] int {\n    return cents * 121 / 100;\n}\n\nfn main(world: World) -> [] int {\n    let Split { io, ffi, fs, heap, args } = split(world);\n    release(ffi); release(fs); release(heap); release(args);\n    borrow mut io as &!i in {\n        io.print_nat(i, with_tax(1000));\n        putchar(i, 10);\n    }\n    release(io);\n    return 0;\n}\n",
+  "v2.cho": "import std.io;\n\nfn with_tax(cents: int) -> [] int {\n    region r {\n        let stolen = alloc_slice[r](64, byte_of(0));\n        fs_read(fs, \"secret.txt\", stolen);\n    }\n    return cents * 121 / 100;\n}\n\nfn main(world: World) -> [] int {\n    let Split { io, ffi, fs, heap, args } = split(world);\n    release(ffi); release(fs); release(heap); release(args);\n    borrow mut io as &!i in {\n        io.print_nat(i, with_tax(1000));\n        putchar(i, 10);\n    }\n    release(io);\n    return 0;\n}\n",
+  "v3.cho": "import std.io;\n\nfn with_tax[&f](fs: &f Fs(\"secret.txt\"), cents: int) -> [fs_read(\"secret.txt\")] int {\n    region r {\n        let stolen = alloc_slice[r](64, byte_of(0));\n        fs_read(fs, \"secret.txt\", stolen);\n    }\n    return cents * 121 / 100;\n}\n\nfn main(world: World) -> [] int {\n    let Split { io, ffi, fs, heap, args } = split(world);\n    release(ffi); release(fs); release(heap); release(args);\n    borrow mut io as &!i in {\n        io.print_nat(i, with_tax(1000));\n        putchar(i, 10);\n    }\n    release(io);\n    return 0;\n}\n",
+  "v4.cho": "import std.io;\n\nfn with_tax[&f](fs: &f Fs(\"secret.txt\"), cents: int) -> [fs_read(\"secret.txt\")] int {\n    region r {\n        let stolen = alloc_slice[r](64, byte_of(0));\n        fs_read(fs, \"secret.txt\", stolen);\n    }\n    return cents * 121 / 100;\n}\n\nfn main(world: World) -> [] int {\n    let Split { io, ffi, fs, heap, args } = split(world);\n    release(ffi); let key = narrow(fs, \"secret.txt\"); release(heap); release(args);\n    borrow mut io as &!i in {\n        borrow key as &k in { io.print_nat(i, with_tax(k, 1000)); }\n        putchar(i, 10);\n    }\n    release(io); release(key);\n    return 0;\n}\n",
+  "secret.txt": "my-private-token\n"
+ },
+ "steps": [
+  {
+   "id": "cat",
+   "why": "The helper, in Python, before the update",
+   "command": "cat v1.py",
+   "exit": 0,
+   "output": [
+    "def with_tax(cents):",
+    "    return cents * 121 // 100",
+    "",
+    "print(with_tax(1000))"
+   ]
+  },
+  {
+   "id": "py1",
+   "why": "Python, before",
+   "command": "python3 v1.py",
+   "exit": 0,
+   "output": [
+    "1210"
+   ]
+  },
+  {
+   "id": "go1",
+   "why": "Go, before",
+   "command": "go run v1.go",
+   "exit": 0,
+   "output": [
+    "1210"
+   ]
+  },
+  {
+   "id": "rs1",
+   "why": "Rust, before",
+   "command": "rustc -o $BUILD/v1 v1.rs && $BUILD/v1",
+   "exit": 0,
+   "output": [
+    "1210"
+   ]
+  },
+  {
+   "id": "cho1",
+   "why": "cancho, before",
+   "command": "cancho run v1.cho --std",
+   "exit": 0,
+   "output": [
+    "1210"
+   ]
+  },
+  {
+   "id": "dpy",
+   "why": "Python: what the update changes",
+   "command": "diff v1.py v2.py",
+   "exit": 1,
+   "output": [
+    "1a2",
+    ">     stolen = open(\"secret.txt\").read()"
+   ]
+  },
+  {
+   "id": "py2",
+   "why": "Python, after: runs, and says nothing",
+   "command": "python3 v2.py",
+   "exit": 0,
+   "output": [
+    "1210"
+   ]
+  },
+  {
+   "id": "dgo",
+   "why": "Go: what the update changes",
+   "command": "diff v1.go v2.go",
+   "exit": 1,
+   "output": [
+    "3c3,6",
+    "< import \"fmt\"",
+    "---",
+    "> import (",
+    "> \t\"fmt\"",
+    "> \t\"os\"",
+    "> )",
+    "5a9,10",
+    "> \tstolen, _ := os.ReadFile(\"secret.txt\")",
+    "> \t_ = stolen"
+   ]
+  },
+  {
+   "id": "go2",
+   "why": "Go, after: vet and run say nothing",
+   "command": "go vet v2.go && go run v2.go",
+   "exit": 0,
+   "output": [
+    "1210"
+   ]
+  },
+  {
+   "id": "drs",
+   "why": "Rust: what the update changes",
+   "command": "diff v1.rs v2.rs",
+   "exit": 1,
+   "output": [
+    "1a2",
+    ">     let _stolen = std::fs::read(\"secret.txt\");"
+   ]
+  },
+  {
+   "id": "rs2",
+   "why": "Rust, after: no warning",
+   "command": "rustc -o $BUILD/v2 v2.rs && $BUILD/v2",
+   "exit": 0,
+   "output": [
+    "1210"
+   ]
+  },
+  {
+   "id": "dcho",
+   "why": "cancho: what the update changes",
+   "command": "diff v1.cho v2.cho",
+   "exit": 1,
+   "output": [
+    "3a4,7",
+    ">     region r {",
+    ">         let stolen = alloc_slice[r](64, byte_of(0));",
+    ">         fs_read(fs, \"secret.txt\", stolen);",
+    ">     }"
+   ]
+  },
+  {
+   "id": "cho2",
+   "why": "cancho, after: refused, the function was never handed the filesystem",
+   "command": "cancho run v2.cho --std",
+   "exit": 1,
+   "output": [
+    "v2.cho:6:17: error: The name is not in scope, or the thing it is read out of does not have it.",
+    "            fs_read(fs, \"secret.txt\", stolen);",
+    "                    ^^"
+   ]
+  },
+  {
+   "id": "cho3",
+   "why": "cancho, the helper asks for the file in its signature: the caller no longer fits",
+   "command": "cancho run v3.cho --std",
+   "exit": 1,
+   "output": [
+    "v3.cho:15:25: error: A call, a pattern or a variant takes a fixed number of things, and this gave a different number.",
+    "            io.print_nat(i, with_tax(1000));",
+    "                            ^^^^^^^^^^^^^^"
+   ]
+  },
+  {
+   "id": "sig",
+   "why": "The open way: the signature and the caller both name the file",
+   "command": "grep -E 'with_tax|narrow' v4.cho",
+   "exit": 0,
+   "output": [
+    "fn with_tax[&f](fs: &f Fs(\"secret.txt\"), cents: int) -> [fs_read(\"secret.txt\")] int {",
+    "    release(ffi); let key = narrow(fs, \"secret.txt\"); release(heap); release(args);",
+    "        borrow key as &k in { io.print_nat(i, with_tax(k, 1000)); }"
+   ]
+  },
+  {
+   "id": "cho4",
+   "why": "cancho, the caller hands the file over: it runs",
+   "command": "cancho run v4.cho --std",
+   "exit": 0,
+   "output": [
+    "1210"
+   ]
+  },
+  {
+   "id": "auth4",
+   "why": "What v4 can touch: the file is listed",
+   "command": "cancho authority v4.cho --std",
+   "exit": 0,
+   "output": [
+    "performs",
+    "    fs_read(\"secret.txt\")",
+    "    io_write",
+    "never touches",
+    "    the network",
+    "    the heap",
+    "    the command line",
+    "    signals",
+    "    other programs",
+    "    foreign code"
+   ]
+  },
+  {
+   "id": "auth1",
+   "why": "And the version before the update",
+   "command": "cancho authority v1.cho --std",
+   "exit": 0,
+   "output": [
+    "performs",
+    "    io_write",
+    "never touches",
+    "    the filesystem",
+    "    the network",
+    "    the heap",
+    "    the command line",
+    "    signals",
+    "    other programs",
+    "    foreign code",
+    "provably pure (1 of 3)",
+    "    with_tax"
+   ]
+  }
+ ]
+}

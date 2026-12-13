@@ -1,0 +1,33 @@
+@font-face{font-family:Jakarta;src:url(assets/plus-jakarta-sans-latin-wght-normal.woff2);font-weight:200 800}
+@font-face{font-family:JBMono;src:url(assets/jetbrains-mono-latin-wght-normal.woff2);font-weight:100 800}
+:root{--bg:#f7f4eb;--fg:#121417;--muted:#4f545b;--line:#dcd5c4;--card:#fff;--blue:#185fa5;--blue-soft:#e4eefa;--navy:#053a6b;--good:#0f7b5f;--good-soft:#e0f3ec;--bad:#b91c1c;--bad-soft:#fdeceb;--cream:#f3dfc8}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:Jakarta,sans-serif;-webkit-font-smoothing:antialiased}
+.scene,.abs{position:absolute}.scene{inset:0}
+.mono{font-family:JBMono,monospace;letter-spacing:-.02em}
+/* the caption strip: always the same place, never over the picture */
+#cap{position:absolute;left:0;right:0;bottom:0;height:190px;background:var(--fg);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 160px;font-weight:600;font-size:50px;line-height:1.25;letter-spacing:-.015em}
+#cap span{text-wrap:balance}
+#tag{position:absolute;right:56px;top:40px;font-size:26px;font-weight:600;color:var(--muted)}
+#mark{position:absolute;left:56px;top:32px;display:flex;align-items:center;gap:14px;font:700 32px JBMono}
+#mark img{width:46px;border-radius:50%}
+/* opening and closing cards: the same on every video */
+.brandcard{background:var(--navy);color:#fff;z-index:5}
+.brandcard .art{position:absolute;right:0;top:0;width:900px;height:1080px;object-fit:cover;object-position:50% 55%;-webkit-mask:linear-gradient(90deg,transparent,#000 22%)}
+.brandcard .copy{position:absolute;left:110px;top:0;bottom:0;width:980px;display:flex;flex-direction:column;justify-content:center}
+.brandcard .who{display:flex;align-items:center;gap:20px;font:700 42px JBMono;margin-bottom:54px}
+.brandcard .who img{width:72px;border-radius:50%}
+.brandcard h1{font-size:118px;line-height:1;letter-spacing:-.045em;font-weight:800}
+.brandcard p{font-size:42px;line-height:1.4;margin-top:40px;color:#d6e4f2;font-weight:500}
+.brandcard .foot{position:absolute;left:110px;bottom:70px;font-size:30px;color:#b9cfe4;font-weight:500}
+.brandcard.end .art{opacity:.22}.brandcard.end .copy{width:860px}.brandcard.end h1{font-size:92px}
+.code,.term{border-radius:24px;padding:44px 52px;line-height:1.5;white-space:pre}
+.code{background:#fff;border:3px solid var(--line)}
+.term{background:#12151a;color:#d6dde8}.term b{color:#6ea3ee}.term i{font-style:normal;display:inline-block}
+.term .r{color:#ff8a82;font-weight:700}.term .g{color:#4fd1a5;font-weight:700}.term .d{color:#8b97a8}
+mark{background:none;color:inherit;border-radius:10px;padding:2px 6px;margin:0 -6px}
+mark.hi{background:var(--blue);color:#fff}mark.bad{background:var(--bad);color:#fff}mark.add{background:var(--bad-soft);color:var(--bad)}mark.good{background:var(--good);color:#fff}
+.step{position:absolute;left:100px;top:118px;font-size:64px;font-weight:800;letter-spacing:-.035em}.step b{color:var(--blue);margin-right:22px}
+/* the closing card's link to the terminal video: YouTube's end-screen video element goes exactly on the picture */
+.proof{position:absolute;left:1070px;top:300px;width:760px}.proof b{display:block;font-size:44px;font-weight:700;letter-spacing:-.02em;margin-bottom:26px}
+.proof img{display:block;width:760px;height:428px;border-radius:18px;border:3px solid #ffffff55}

@@ -1,0 +1,58 @@
+{
+ "title": "cancho quick start: write, run, ask what it can touch, and see a refusal",
+ "intro": "Install: `curl -fsSL https://raw.githubusercontent.com/alpibrusl/cancho/main/scripts/install.sh | sh` (Linux x86-64 or aarch64, macOS on Apple silicon; building a program needs clang 15 or newer). In this recording HOME is an empty temporary folder, and its `.local/bin` is on PATH.",
+ "note": "`silent.cho` is `greet.cho` with one change: the row of `greet` says `[]` where it said `[io_write]`. Match on the rule tag in `--output json`, not on the sentence. `cancho agent-guidelines` prints the one page for writing cancho.",
+ "versions": [
+  "cancho --version"
+ ],
+ "files": [
+  "greet.cho",
+  "silent.cho"
+ ],
+ "steps": [
+  {
+   "id": "install",
+   "why": "Install, into an empty home folder with .local/bin on the PATH",
+   "command": "curl -fsSL https://raw.githubusercontent.com/alpibrusl/cancho/main/scripts/install.sh | sh"
+  },
+  {
+   "id": "version",
+   "why": "The version",
+   "command": "cancho --version"
+  },
+  {
+   "id": "cat",
+   "why": "A whole program",
+   "command": "cat greet.cho"
+  },
+  {
+   "id": "run",
+   "why": "Run it",
+   "command": "cancho run greet.cho --std"
+  },
+  {
+   "id": "authority",
+   "why": "Ask what it can touch, without running it",
+   "command": "cancho authority greet.cho --std"
+  },
+  {
+   "id": "diff",
+   "why": "Claim that greet touches nothing",
+   "command": "diff greet.cho silent.cho",
+   "exit": 1
+  },
+  {
+   "id": "refused",
+   "why": "The compiler refuses",
+   "command": "cancho check silent.cho --std",
+   "exit": 1
+  },
+  {
+   "id": "json",
+   "why": "The same refusal, as data",
+   "command": "cancho check silent.cho --std --output json",
+   "exit": 1
+  }
+ ],
+ "install": true
+}

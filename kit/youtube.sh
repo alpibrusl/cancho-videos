@@ -1,0 +1,112 @@
+#!/bin/sh
+# Puts a pair of videos on YouTube. Needs curl, jq and openssl. Nothing is public until `publish`.
+#
+#   kit/youtube.sh login              once: opens Google's consent page in your browser, you paste back the address it ends at
+#   kit/youtube.sh upload <name>      the terminal video, then the human one with the terminal's link in its description; both PRIVATE
+#   kit/youtube.sh publish <name>     makes both public, and leaves a comment with the link on the human one
+#   kit/youtube.sh upload <name> --dry-run   prints what would be sent, sends nothing
+#
+# Before the first login, in Google Cloud (console.cloud.google.com), with the account that owns the channel: a project, the YouTube Data API v3
+# enabled, and an OAuth client of type "Desktop app". Save its JSON as $CANCHO_YT/client.json.
+#
+# Not in the API, so by hand in YouTube Studio: the end-screen video element (README) and pinning the comment.
+# Secrets live in $CANCHO_YT (default ~/.config/cancho-videos), mode 600, never in this repository.
+set -eu
+umask 077
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+CONF=${CANCHO_YT:-$HOME/.config/cancho-videos}
+API=${YT_API:-https://www.googleapis.com}        # the tests point these at a local server
+TOKEN_URL=${YT_TOKEN_URL:-https://oauth2.googleapis.com/token}
+SCOPES="https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/youtube.upload"
+die() { echo "youtube.sh: $*" >&2; exit 1; }
+enc() { jq -rn --arg s "$1" '$s|@uri'; }
+client() { [ -f "$CONF/client.json" ] || die "no $CONF/client.json (see the top of this script)"; jq -er ".installed.$1" "$CONF/client.json"; }
+
+# secrets go to curl on its standard input, not on the command line, where other programs could read them
+token_post() { curl -sS --data @- "$TOKEN_URL"; }
+access() {
+  [ -f "$CONF/token.json" ] || die "not logged in: kit/youtube.sh login"
+  printf 'grant_type=refresh_token&client_id=%s&client_secret=%s&refresh_token=%s' \
+    "$(enc "$(client client_id)")" "$(enc "$(client client_secret)")" "$(enc "$(jq -er .refresh_token "$CONF/token.json")")" |
+    token_post | jq -er .access_token || die "Google did not renew the login: run login again"
+}
+# call <method> <url> [curl arguments]: the answer on stdout, or the API's own error and a stop
+call() {
+  m=$1; u=$2; shift 2
+  printf 'header = "Authorization: Bearer %s"\n' "$ACCESS" > "$WORK/auth"
+  code=$(curl -sS -K "$WORK/auth" -X "$m" -o "$WORK/answer" -w '%{http_code}' "$@" "$u")
+  case $code in 2*) cat "$WORK/answer" ;; *) echo "youtube.sh: $m $u answered $code" >&2; cat "$WORK/answer" >&2; return 1 ;; esac
+}
+
+login() {
+  mkdir -p "$CONF"
+  verifier=$(openssl rand -hex 32); state=$(openssl rand -hex 16)
+  challenge=$(printf %s "$verifier" | openssl dgst -sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d '=')
+  back=http://127.0.0.1:8976
+  url="https://accounts.google.com/o/oauth2/v2/auth?response_type=code&access_type=offline&prompt=consent&code_challenge_method=S256&code_challenge=$challenge&state=$state&redirect_uri=$(enc $back)&scope=$(enc "$SCOPES")&client_id=$(enc "$(client client_id)")"
+  echo "Open this, choose the channel's account, and allow:"; echo; echo "$url"; echo
+  echo "The last page will not load: that is expected. Paste its whole address here:"
+  read -r got
+  case $got in *"state=$state"*) ;; *) die "that address is not from this login" ;; esac
+  code=$(printf %s "$got" | sed -n 's/.*[?&]code=\([^&]*\).*/\1/p'); [ -n "$code" ] || die "no code in that address"
+  printf 'grant_type=authorization_code&client_id=%s&client_secret=%s&code=%s&code_verifier=%s&redirect_uri=%s' \
+    "$(enc "$(client client_id)")" "$(enc "$(client client_secret)")" "$code" "$verifier" "$(enc $back)" | token_post > "$CONF/token.json"
+  jq -e .refresh_token "$CONF/token.json" > /dev/null || die "Google gave no login back: $(jq -r '.error_description // .error' "$CONF/token.json")"
+  echo "logged in"
+}
+
+# meta <human|terminal> <terminal link>: what YouTube is told about a video, out of <name>/youtube.json
+meta() {
+  jq --arg k "$1" --arg link "$2" '{snippet: {title: .[$k].title, description: ((if $link != "" then "The real commands: " + $link + "\n\n" else "" end) + .[$k].description),
+      tags: .tags, categoryId: "28", defaultLanguage: "en"},
+    status: {privacyStatus: "private", selfDeclaredMadeForKids: false, containsSyntheticMedia: false, license: "youtube", embeddable: true}}' "$D/youtube.json"
+}
+# send <human|terminal> <file> <terminal link>: prints the new video's id
+send() {
+  meta "$1" "$3" > "$WORK/meta.json"
+  call POST "$API/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status" -D "$WORK/head" -H 'Content-Type: application/json; charset=UTF-8' \
+    -H 'X-Upload-Content-Type: video/mp4' --data-binary "@$WORK/meta.json" > /dev/null
+  to=$(tr -d '\r' < "$WORK/head" | sed -n 's/^[Ll]ocation: //p'); [ -n "$to" ] || die "no upload address"
+  call PUT "$to" -H 'Content-Type: video/mp4' --data-binary "@$2" | jq -er .id
+}
+save() { jq "$@" "$D/uploaded.json" > "$WORK/up" && cat "$WORK/up" > "$D/uploaded.json"; }
+
+cmd=${1:-}; [ "$cmd" = login ] && { login; exit; }
+NAME=${2:-}; D=$ROOT/$NAME; H=$ROOT/out/$NAME.mp4; T=$ROOT/out/$NAME-terminal.mp4
+case $cmd in upload|publish) ;; *) sed -n '2,7p' "$0"; exit 2 ;; esac
+[ -n "$NAME" ] && [ -f "$D/youtube.json" ] || die "no $NAME/youtube.json"
+WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
+
+if [ "$cmd" = upload ]; then
+  [ -f "$H" ] && [ -f "$T" ] || die "render both videos first"
+  if [ "${3:-}" = --dry-run ]; then
+    echo "$T"; meta terminal ""; echo "$H"; meta human "https://youtu.be/<the terminal video>"; exit
+  fi
+  [ -f "$D/uploaded.json" ] || echo '{}' > "$D/uploaded.json"
+  ACCESS=$(access)
+  # each id is kept as soon as it exists, so a run that stops half way goes on instead of uploading twice
+  t=$(jq -r '.terminal // empty' "$D/uploaded.json")
+  [ -n "$t" ] || { t=$(send terminal "$T" ""); save --arg v "$t" '.terminal = $v'; }
+  echo "terminal  https://youtu.be/$t  (private)"
+  h=$(jq -r '.human // empty' "$D/uploaded.json")
+  [ -n "$h" ] || { h=$(send human "$H" "https://youtu.be/$t"); save --arg v "$h" '.human = $v'; }
+  echo "human     https://youtu.be/$h  (private)"
+  if [ -f "$ROOT/out/$NAME.srt" ] && [ "$(jq -r '.captions // empty' "$D/uploaded.json")" = "" ]; then
+    jq -n --arg v "$h" '{snippet: {videoId: $v, language: "en", name: ""}}' > "$WORK/cap.json"
+    call POST "$API/upload/youtube/v3/captions?uploadType=multipart&part=snippet" -F "meta=@$WORK/cap.json;type=application/json" \
+      -F "media=@$ROOT/out/$NAME.srt;type=application/octet-stream" > /dev/null && save '.captions = true' && echo "captions  added"
+  fi
+  echo "Now the end screen: https://studio.youtube.com/video/$h/edit"
+else
+  t=$(jq -er .terminal "$D/uploaded.json") && h=$(jq -er .human "$D/uploaded.json") || die "upload $NAME first"
+  ACCESS=$(access)
+  for v in "$t" "$h"; do
+    jq -n --arg v "$v" '{id: $v, status: {privacyStatus: "public", selfDeclaredMadeForKids: false, containsSyntheticMedia: false, license: "youtube", embeddable: true}}' > "$WORK/pub.json"
+    call PUT "$API/youtube/v3/videos?part=status" -H 'Content-Type: application/json' --data-binary "@$WORK/pub.json" > /dev/null; echo "public  https://youtu.be/$v"
+  done
+  if [ "$(jq -r '.comment // empty' "$D/uploaded.json")" = "" ]; then
+    jq -n --arg v "$h" --arg s "The real commands, in a terminal: https://youtu.be/$t" '{snippet: {videoId: $v, topLevelComment: {snippet: {textOriginal: $s}}}}' > "$WORK/com.json"
+    call POST "$API/youtube/v3/commentThreads?part=snippet" -H 'Content-Type: application/json' --data-binary "@$WORK/com.json" > /dev/null
+    save '.comment = true'; echo "commented: pin it in https://studio.youtube.com/video/$h/comments"
+  fi
+fi

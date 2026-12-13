@@ -1,0 +1,19 @@
+{
+ "tags": [
+  "cancho",
+  "Python",
+  "Go",
+  "Rust",
+  "supply chain security",
+  "programming language",
+  "capabilities"
+ ],
+ "human": {
+  "title": "Your dependency now reads your secrets. Who tells you? Python, Go, Rust, cancho",
+  "description": "A small helper gets an update that also reads a secret file. Its signature does not change. We run it in Python, Go, Rust and cancho and look at what each one says by default.\n\nSandboxes, code review and analysers such as Capslock for Go can catch this too. In cancho the compiler does.\n\nPython 3.14.5, Go 1.27.4, Rust 1.98.1, cancho 0.1.2; 13 December 2026.\n\ncancho: https://cancho.dev\nSource: https://github.com/alpibrusl/cancho\nFiles, commands and complete output: https://github.com/alpibrusl/cancho-videos/tree/main/hidden-read"
+ },
+ "terminal": {
+  "title": "The hidden read, in a real terminal: Python, Go, Rust, cancho",
+  "description": "Every command behind the comparison, in real time: what the update changes in each language, what each toolchain answers, and the open way to read a file in cancho.\n\nPython 3.14.5, Go 1.27.4, Rust 1.98.1, cancho 0.1.2; 13 December 2026.\n\ncancho: https://cancho.dev\nSource: https://github.com/alpibrusl/cancho\nFiles, commands and complete output: https://github.com/alpibrusl/cancho-videos/tree/main/hidden-read"
+ }
+}

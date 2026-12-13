@@ -1,0 +1,17 @@
+import std.io;
+
+fn greet[&i, &r](io: &!i Io, name: &r [byte]) -> [] int {
+    io.write_all(io, "Hello, ");
+    return io.write_all(io, name);
+}
+
+fn main(world: World) -> [] int {
+    let Split { io, ffi, fs, heap, args } = split(world);
+    release(ffi); release(fs); release(heap); release(args);
+
+    borrow mut io as &!i in {
+        greet(i, "cancho");
+    }
+    release(io);
+    return 0;
+}
