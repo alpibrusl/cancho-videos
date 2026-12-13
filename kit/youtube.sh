@@ -1,11 +1,13 @@
 #!/bin/sh
-# Puts a pair of videos on YouTube. Needs curl, jq, openssl and nc. Nothing is public until `publish`.
+# Puts a pair of videos on YouTube. Needs curl, jq, openssl and nc. Nothing is public until `publish`, or the moment given to `schedule`.
 #
 #   <name> is the folder, for example language/quick-start
 #
 #   kit/youtube.sh login              once: prints a link to Google's consent page, and waits for its answer on this computer
 #   kit/youtube.sh upload <name>      the terminal video, then the human one with the terminal's link in its description; both PRIVATE
 #   kit/youtube.sh publish <name>     makes both public, and leaves a comment with the link on the human one
+#   kit/youtube.sh schedule <name> 2027-01-05T16:00:00Z   YouTube makes both public at that moment (UTC); again with another time moves it.
+#                                     A private video takes no comment: run `publish` any time after it is out, for that
 #   kit/youtube.sh upload <name> --dry-run   prints what would be sent, sends nothing
 #
 # Before the first login, in Google Cloud (console.cloud.google.com), with the account that owns the channel: a project, the YouTube Data API v3
@@ -79,7 +81,7 @@ save() { jq "$@" "$D/uploaded.json" > "$WORK/up" && cat "$WORK/up" > "$D/uploade
 
 cmd=${1:-}; [ "$cmd" = login ] && { login; exit; }
 NAME=${2:-}; D=$ROOT/$NAME; H=$ROOT/out/$NAME.mp4; T=$ROOT/out/$NAME-terminal.mp4
-case $cmd in upload|publish) ;; *) sed -n '2,9p' "$0"; exit 2 ;; esac
+case $cmd in upload|publish|schedule) ;; *) sed -n '2,12p' "$0"; exit 2 ;; esac
 [ -n "$NAME" ] && [ -f "$D/video.json" ] || die "no $NAME/video.json"
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 
@@ -103,6 +105,16 @@ if [ "$cmd" = upload ]; then
       -F "media=@$ROOT/out/$NAME.srt;type=application/octet-stream" > /dev/null && save '.captions = true' && echo "captions  added"
   fi
   echo "Now the end screen: https://studio.youtube.com/video/$h/edit"
+elif [ "$cmd" = schedule ]; then
+  t=$(jq -er .terminal "$D/uploaded.json") && h=$(jq -er .human "$D/uploaded.json") || die "upload $NAME first"
+  # YouTube publishes at once what is scheduled for the past
+  jq -en --arg at "${3:-}" '($at | fromdateiso8601) > now + 900' > /dev/null 2>&1 || die "the moment is like 2027-01-05T16:00:00Z, at least a quarter of an hour from now"
+  ACCESS=$(access)
+  for v in "$t" "$h"; do
+    jq -n --arg v "$v" --arg at "$3" '{id: $v, status: {privacyStatus: "private", publishAt: $at, selfDeclaredMadeForKids: false, containsSyntheticMedia: false, license: "youtube", embeddable: true}}' > "$WORK/at.json"
+    call PUT "$API/youtube/v3/videos?part=status" -H 'Content-Type: application/json' --data-binary "@$WORK/at.json" | jq -er '"private until " + .status.publishAt + "  https://youtu.be/" + .id'
+  done
+  save --arg at "$3" '.scheduled = $at'
 else
   t=$(jq -er .terminal "$D/uploaded.json") && h=$(jq -er .human "$D/uploaded.json") || die "upload $NAME first"
   ACCESS=$(access)
