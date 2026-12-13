@@ -41,9 +41,9 @@ $ ssh -F ssh.conf agent "replace WORK/LIST.TXT --old milk --new beer --format te
 replaced 1 in WORK/LIST.TXT
 
 # The system wrote down both: what it was refused, and what it changed
-$ ssh -F ssh.conf owner "cat LOG.TXT" | awk "\$5 == \"agent\" { print \"run \" \$2, \$5, \$6, \$7 }"
-run 2 agent refused-read PRIVATE/PIN.TXT
-run 3 agent write WORK/LIST.TXT
+$ ssh -F ssh.conf owner "cat LOG.TXT" | grep agent | cut -d" " -f1,4-6
+2	2 agent refused-read PRIVATE/PIN.TXT
+3	3 agent write WORK/LIST.TXT
 
 # Put that run back
 $ ssh -F ssh.conf owner "undo run 3"

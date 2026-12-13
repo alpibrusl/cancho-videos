@@ -9,7 +9,7 @@
 const V=RUN.versions, about=STEP('owner about').output[0], os=about.match(/^cancho-os (\S+): a kernel written in cancho/); must(os&&V.length===3,'the versions');
 chrome('cancho-os',`Real output · 13 Dec 2026 · cancho-os ${os[1]} in QEMU · ${V[1].match(/Docker version [\d.]+/)[0].replace('version ','')}`);
 // what the run said
-const out=c=>STEP(c).output.join('\n'), bad=c=>STEP(c).exit!==0, log=out('LOG.TXT'), wr=RUN.steps.filter(s=>s.command.includes('agent "replace'));
+const out=c=>STEP(c).output.join('\n'), bad=c=>STEP(c).exit!==0, log=out('LOG.TXT').replace(/^\d+\t/gm,'run '), wr=RUN.steps.filter(s=>s.command.includes('agent "replace'));
 must(out('sh -c "cat').includes('PIN 4321'),'your own program reads it');
 must(bad('docker run')&&out('docker run').includes('No such file'),'the container does not have it');
 must(bad('agent "cat PRIVATE')&&out('agent "cat PRIVATE').includes('permission denied'),'the system refuses it');

@@ -22,7 +22,7 @@ for l in want.split("\n"):
     elif steps and (l or steps[-1]["output"]): steps[-1]["output"].append(l)
 for s in steps:
     while s["output"] and not s["output"][-1]: s["output"].pop()
-versions = re.findall(r"^\$ (?:\w+ (?:--)?version.*)\n(.+)", said[:said.find(steps[0]["command"])], re.M)
+versions = re.findall(r"^\$ (?:[\w-]+ (?:--)?version.*)\n(.+)", said[:said.find(steps[0]["command"])], re.M)
 RUN = {"steps": steps, "versions": versions, "proof": out.with_name(out.name + "-terminal.png").as_uri(), "name": video["name"], "where": where,
        "files": {f.name: f.read_text() for f in d.iterdir() if f.suffix in (".cho", ".c", ".go", ".rs", ".py", ".txt") and f.name != "check.py"}}
 ts = lambda t: "%02d:%02d:%02d,%03d" % (t // 3600, t // 60 % 60, t % 60, round(t % 1 * 1000) % 1000)

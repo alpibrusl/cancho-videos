@@ -23,7 +23,7 @@ Each entry is two videos of the same commands: a short one for people, and the t
 
 | # | Video | Kind | Beside | State |
 |---|---|---|---|---|
-| 1 | What is cancho-os? | intro | Linux, containers | next |
+| 1 | [What is cancho-os?](os/what-is-cancho-os) What, why, and how it is different | intro | Linux, containers | made |
 | 2 | Boot it on a Raspberry Pi | quick start | | planned |
 | 3 | [The hostile note](os/hostile-note) An agent obeys the wrong instructions | story | | made |
 | 4 | The same hostile note in a container and on cancho-os | side by side | Docker | planned |
