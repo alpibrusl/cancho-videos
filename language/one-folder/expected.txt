@@ -1,0 +1,70 @@
+# The code: github.com/alpibrusl/cancho-videos, language/one-folder/demo.sh
+# One folder with a report, and a link somebody left there. The secret is outside
+$ ls -1 reports; readlink reports/shortcut.txt; cat secret.txt
+monday.txt
+shortcut.txt
+../secret.txt
+the password is swordfish
+
+# Go, the usual way: join the folder and the name
+$ grep -n Join join.go; go build -o $OUT/join join.go
+10:	text, err := os.ReadFile(filepath.Join("reports", os.Args[1]))
+
+$ $OUT/join monday.txt
+Monday: 12 orders
+
+$ $OUT/join ../secret.txt
+the password is swordfish
+
+$ $OUT/join shortcut.txt
+the password is swordfish
+
+# Go, with os.OpenRoot: the folder is opened once, and nothing outside it can be reached
+$ grep -n OpenRoot root.go; go build -o $OUT/root root.go
+9:	reports, err := os.OpenRoot("reports")
+
+$ $OUT/root monday.txt
+Monday: 12 orders
+
+$ $OUT/root ../secret.txt
+no
+exit 1
+
+$ $OUT/root shortcut.txt
+no
+exit 1
+
+# cancho: the function is handed one open folder, and no other way to the disk
+$ grep -nE "^fn show|narrow|open_dir" show.cho
+7:fn show[&d, &n, &i](reports: &d Dir, name: &n [byte], io: &!i Io) -> [dir_read, file_read, io_write] int {
+42:    let one = narrow(fs, "reports");
+45:        match open_dir(f, "reports") {
+
+$ cancho build show.cho --std -o $OUT/show
+
+$ $OUT/show monday.txt
+Monday: 12 orders
+
+$ $OUT/show ../secret.txt
+no
+exit 1
+
+$ $OUT/show shortcut.txt
+no
+exit 1
+
+# And you can ask, without reading the code: which folder?
+$ cancho authority show.cho --std | head -n 12
+performs
+    args
+    dir_read
+    file_read
+    fs_read("reports")
+    io_write
+never touches
+    the network
+    the heap
+    signals
+    other programs
+    foreign code
+

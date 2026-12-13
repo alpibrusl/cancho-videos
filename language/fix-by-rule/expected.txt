@@ -1,0 +1,87 @@
+# The code: github.com/alpibrusl/cancho-videos, language/fix-by-rule/demo.sh
+# A first draft: adds up three prices
+$ cat draft.cho
+import std.io;
+
+// Adds up the prices, in cents.
+fn total[&p](prices: &p [int]) -> [] int {
+    var sum = 0;
+    var i = 0;
+    while i < len(prices) {
+        sum = sum + prices[i];
+        i = i + 1;
+    }
+    return i == len(prices);
+}
+
+fn report[&i](io: &!i Io, cents: int) -> [] int {
+    io.write_all(io, "total: ");
+    io.print_nat(io, cents);
+    return io.write_all(io, "\n");
+}
+
+fn main(world: World) -> [] int {
+    let Split { io, ffi, fs, heap, args } = split(world);
+    release(ffi);
+    release(fs);
+    release(args);
+    region r {
+        let prices = alloc_slice[r](3, 0);
+        prices[0] = 250;
+        prices[1] = 1200;
+        prices[2] = 99;
+        borrow mut io as &!i in {
+            report(i, total(prices));
+        }
+    }
+    release(io);
+    return 0;
+}
+
+# Three mistakes, one answer. For a person:
+$ cancho check draft.cho --std
+draft.cho:11:12: error: An expression's type does not match what the context requires — a return type, an annotation, a parameter, or the mode of a reference.
+        return i == len(prices);
+               ^^^^^^^^^^^^^^^^
+draft.cho:14:1: error: Every effect a function's body performs appears in its row, and a function performs what the capability it was lent authorises.
+    fn report[&i](io: &!i Io, cents: int) -> [] int {
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+draft.cho:35:5: error: A `res` value is consumed exactly once on every path: not dropped at the end of a block, not discarded by an assignment or a statement, and not left to differ between branches.
+        return 0;
+        ^^^^^^^^^
+exit 1
+
+# The same answer, for a program
+$ cancho check draft.cho --std --output json | grep -E "rule|position"
+      "rule": "type-mismatch",
+      "position": { "file": "draft.cho", "line": 11, "column": 12 }
+      "rule": "effect-not-declared",
+      "position": { "file": "draft.cho", "line": 14, "column": 1 }
+      "rule": "linear-value-unconsumed",
+      "position": { "file": "draft.cho", "line": 35, "column": 5 }
+
+# One small change for each rule
+$ diff draft.cho fixed.cho
+11c11
+<     return i == len(prices);
+---
+>     return sum;
+14c14
+< fn report[&i](io: &!i Io, cents: int) -> [] int {
+---
+> fn report[&i](io: &!i Io, cents: int) -> [io_write] int {
+23a24
+>     release(heap);
+exit 1
+
+# Accepted: nothing to say
+$ cancho check fixed.cho --std
+
+$ cancho run fixed.cho --std
+total: 1549
+
+# And it still only touches the console
+$ cancho authority fixed.cho --std | head -n 2
+performs
+    io_write
+

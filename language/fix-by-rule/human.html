@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Errors an agent can fix</title><link rel="stylesheet" href="../../kit/kit.css"><style>
+.rule{width:1720px;height:140px;border-radius:24px;background:#fff;border:4px solid var(--line);padding:0 44px;display:flex;align-items:center;gap:36px}.rule b{font:700 46px JBMono;color:var(--bad);letter-spacing:-.03em}.rule span{margin-left:auto;font-size:38px;font-weight:700;color:var(--muted)}
+.dl{font-size:44px;line-height:1.5;padding:34px 44px;border-radius:20px;white-space:pre;width:1720px}.dl.was{background:var(--bad-soft);color:var(--bad)}.dl.now{background:var(--good-soft);color:var(--good)}
+</style></head><body>
+<script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
+chrome('cancho','Real output · cancho 0.1.2 · 13 Dec 2026 · the fixes were written beforehand');
+const J=STEP('--output json').output, rules=[0,1,2].map(i=>({rule:J[i*2].match(/"rule": "([^"]+)"/)[1],line:+J[i*2+1].match(/"line": (\d+)/)[1]})); must(J.length===6,'three refusals');
+const D=STEP('diff draft').output, was=D.filter(l=>l[0]==='<').map(l=>l.slice(2)), now=D.filter(l=>l[0]==='>').map(l=>l.slice(2)); must(was.length===2&&now.length===3,'three small changes');
+const draft=RUN.files['draft.cho'].split('\n'); let s;
+// hook: the draft, and where it is wrong
+s=scene(-1,6.4); const part=[...draft.slice(2,18)].join('\n');
+code(s,part,'left:100px;top:110px;width:1720px;font-size:31px;line-height:1.36;padding:32px 52px',[['return i == len(prices);','bad',3.2,9],['cents: int) -> [] int','bad',3.2,9]]);
+cap(0,3,'An agent writes a first draft. It looks fine.'); cap(3.2,6.2,'It has three mistakes. What matters is what the compiler says back.');
+card('cancho','Errors an agent<br>can fix','Three mistakes,<br>one answer',6.2,9.8);
+// one answer
+s=scene(9.8,25.4); step(s,1,'Ask once, as data');
+term(s,'cancho check draft.cho --std --output json','',10.2,'left:100px;top:232px;width:1720px;height:110px;font-size:38px;padding:26px 44px');
+rules.forEach((r,i)=>show(add(`<div class="abs rule" style="left:100px;top:${372+i*160}px"><b>${r.rule}</b><span>line ${r.line}</span></div>`,s),13.2+i*.6,0));
+cap(10,13,'The agent asks the compiler, and gets data back.'); cap(13.2,18.6,'All three mistakes at once, not one per try.'); cap(18.8,25.2,'Each has a rule and a line. The rule’s name stays the same, so a program can rely on it.');
+// the three fixes
+const why=['The total was never returned.','It prints, so it has to say so.','It was handed the memory permission, and never gave it back.'], fix=[[was[0],now[0]],[was[1],now[1]],[null,now[2]]];
+fix.forEach(([a,b],i)=>{const t=25.4+i*6.6; s=scene(t,t+6.6); step(s,i+2,rules[i].rule);
+  if(a)add(`<pre class="abs mono dl was" style="left:100px;top:290px">- ${esc(a.trim())}</pre>`,s); show(add(`<pre class="abs mono dl now" style="left:100px;top:${a?450:290}px">+ ${esc(b.trim())}</pre>`,s),t+1.8,0); cap(t+.2,t+6.4,why[i])});
+// accepted
+must(STEP('check fixed.cho').output.length===0&&STEP('check fixed.cho').exit===0&&STEP('run fixed.cho').output[0]==='total: 1549'&&STEP('authority fixed.cho').output.join()==='performs,    io_write','accepted');
+s=scene(45.2,58); step(s,5,'Accepted');
+term(s,'cancho check fixed.cho --std','<span class="d">nothing to say</span>',45.8,'left:100px;top:232px;width:1720px;font-size:40px;padding:26px 44px'); term(s,'cancho run fixed.cho --std','<span class="g">total: 1549</span>',48.4,'left:100px;top:422px;width:1720px;font-size:40px;padding:26px 44px');
+term(s,STEP('authority fixed.cho').command,'performs\n    <span class="g">io_write</span>',52,'left:100px;top:612px;width:1720px;font-size:40px;padding:26px 44px');
+cap(45.4,48.2,'Three lines changed. Nothing was written again from scratch.'); cap(48.4,51.8,'It runs, and the total is right.'); cap(52,57.8,'And after the fixes it still only touches the console.');
+s=scene(58,65.4); add('<div class="abs" style="left:180px;right:180px;top:230px;text-align:center;font-size:78px;font-weight:800;letter-spacing:-.04em;line-height:1.2">Repair the line.<br>Don’t rewrite the program.<div style="font-size:46px;color:var(--blue);margin-top:56px;letter-spacing:-.02em;font-weight:700">cancho agent-guidelines prints the one page an agent needs</div></div>',s);
+cap(58.2,65.2,'Rust and others have error codes too. This compiler also carries its own one-page guide.');
+ending('Tell the agent<br>which rule,<br>and which line.',65.4); capsOff([[6.2,9.8],[65.4]]); DURATION=74; ready();
+</script></body></html>

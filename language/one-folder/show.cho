@@ -1,0 +1,66 @@
+edition 6;
+
+import std.dirs;
+import std.io;
+
+// Prints the report called `name`. It holds one open folder, and nothing else of the disk.
+fn show[&d, &n, &i](reports: &d Dir, name: &n [byte], io: &!i Io) -> [dir_read, file_read, io_write] int {
+    match dirs.open_file(reports, name) {
+        Opened::Failed(e) => {
+            io.write_all(io, "no\n");
+            return 1;
+        }
+        Opened::Ok(opened) => {
+            var file = opened;
+            region r {
+                let text = alloc_slice[r](4096, byte_of(0));
+                borrow mut file as &!f in {
+                    match file_read(f, text) {
+                        Read::Got(n) => {
+                            io.write_all(io, text[0..n]);
+                        }
+                        Read::End => {
+                        }
+                        Read::Failed(e) => {
+                        }
+                    }
+                }
+            }
+            file_close(file);
+            return 0;
+        }
+    }
+}
+
+fn main(world: World) -> [] int {
+    let Split { io, ffi, fs, heap, args, net, clock, signals } = split(world);
+    release(ffi);
+    release(heap);
+    release(net);
+    release(clock);
+    release(signals);
+    let one = narrow(fs, "reports");
+    var status = 2;
+    borrow one as &f in {
+        match open_dir(f, "reports") {
+            DirOpened::Failed(e) => {
+            }
+            DirOpened::Ok(reports) => {
+                borrow reports as &d in {
+                    borrow args as &a in {
+                        borrow mut io as &!i in {
+                            if arg_count(a) > 1 {
+                                status = show(d, arg(a, 1), i);
+                            }
+                        }
+                    }
+                }
+                dir_close(reports);
+            }
+        }
+    }
+    release(one);
+    release(args);
+    release(io);
+    return status;
+}

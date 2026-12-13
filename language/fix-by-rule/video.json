@@ -1,0 +1,23 @@
+{
+ "name": "cancho",
+ "tags": [
+  "cancho",
+  "programming language",
+  "AI agents",
+  "compiler errors",
+  "developer tools",
+  "coding agents"
+ ],
+ "human": {
+  "title": "Compiler errors an AI agent can fix: three mistakes, one answer",
+  "description": "A first draft with three mistakes. The compiler answers all three at once, as data: a rule with a stable name, and a line. One small change for each, and the program is accepted.\n\nThe fixes in this demo were written beforehand: no model runs in it.\n\nRecorded with cancho 0.1.2."
+ },
+ "terminal": {
+  "title": "Errors an agent can fix, in a real terminal",
+  "description": "Every command behind \"Compiler errors an AI agent can fix\", in real time.\n\nThe fixes were written beforehand: no model runs in it. Recorded on macOS, 13 December 2026.",
+  "h1": "Errors an agent<br>can fix: the proof",
+  "p": "Every command, in a real terminal",
+  "tag": "Terminal recording · real time · 13 Dec 2026",
+  "picture": 30
+ }
+}

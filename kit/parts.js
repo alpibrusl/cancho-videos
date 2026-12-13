@@ -1,5 +1,5 @@
 // The pieces every video shares. Load after kit.js (and run.js).
-const A=location.pathname.includes('/kit/')?'assets/':'../kit/assets/', esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const A=location.pathname.includes('/kit/')?'assets/':'../../kit/assets/', esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function add(html,parent=document.body){const d=document.createElement('div');d.innerHTML=html.trim();const e=d.firstChild;parent.appendChild(e);return e}
 function chrome(name,tag){add(`<div id="mark"><img src="${A}logo-mark.png" alt="">${name}</div>`);add(`<div id="tag">${tag}</div>`);add('<div id="cap"></div>')}
 function card(name,h1,p,t0,t1,end){
@@ -16,3 +16,14 @@ function term(parent,cmd,out,t0,css){const e=add(`<pre class="abs mono term" sty
   const n=cmd.length,d=Math.min(1.4,n*.04);tracks.push({el:e.querySelector('span'),text:[...Array(n+1).keys()].map(i=>[i?t0+d*i/n:-1,cmd.slice(0,i)])});
   anim(e.querySelector('i'),'o',[[t0+d+.35,0],[t0+d+.5,1]]);return e}
 const ready=()=>document.fonts.ready.then(()=>seek(0));
+// what the run printed (render.py reads it from expected.txt): the one step with this command
+const STEP=c=>{const m=RUN.steps.filter(s=>s.command===c||s.command.includes(c)),e=m.filter(s=>s.command===c);const r=e.length===1?e:m;if(r.length!==1)throw Error(r.length+' steps for '+c);return r[0]};
+const line=(f,s)=>{const l=(RUN.files[f]||'').split('\n').find(x=>x.includes(s));if(!l)throw Error(f+' has no '+s);return l.trim()};
+const must=(ok,what)=>{if(!ok)throw Error('not what the run says: '+what)};
+const step=(s,n,t)=>add(`<div class="step">${n?`<b>${n}</b>`:''}${t}</div>`,s);
+const LINKS=where=>`<b style="color:#fff">cancho.dev</b><br>The code of this video:<br>github.com/alpibrusl/cancho-videos`;
+// the closing card, with the picture of the terminal video (YouTube's end-screen element goes on it)
+function ending(h1,t){add(`<div class="proof"><b>Watch the real commands</b><img src="${RUN.proof}" alt=""></div>`,card(RUN.name,h1,LINKS(),t,0,true))}
+// four languages, the same beat for each
+function langs(s,rows,t0){return rows.map(([n,pre],i)=>{const e=add(`<div class="abs lang" style="left:${100+i%2*880}px;top:${216+(i>>1)*326}px"><h3>${n}</h3><pre class="mono">${pre}</pre></div>`,s);show(e,t0+i*.25,0);return e})}
+function verdict(e,t,txt,cls){const o=add(`<div class="out ${cls}">${txt}</div>`,e);show(o,t,0,.3,0);on(e,cls,t)}

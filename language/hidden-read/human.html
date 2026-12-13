@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The hidden read</title><link rel="stylesheet" href="../../kit/kit.css"><style>.lang{height:330px}.lang .new{margin-left:28px;display:inline-block}</style></head><body>
+<script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
+const F=RUN.files, CMD={py1:'python3 v1.py',go1:'go run v1.go',rs1:'$OUT/v1 v1.rs',cho1:'cancho run v1.cho',py2:'python3 v2.py',go2:'go run v2.go',rs2:'$OUT/v2 v2.rs',cho2:'cancho run v2.cho',auth4:'authority v4.cho'}, S=k=>STEP(CMD[k]);
+const ver=RUN.versions.map(v=>v.replace('go version go','Go ').replace(/rustc (\S+).*/,'Rust $1').replace(/^(cancho \S+).*/,'$1').split(' darwin')[0]); must(ver.length===4,'four versions');
+chrome('cancho','Real output · 13 Dec 2026 · '+ver.join(' · ')); document.querySelector('#tag').style.fontSize='24px';
+let s;
+s=scene(-1,6.2); code(s,F['v2.py'].split('\n\n')[0],'left:200px;top:260px;width:1520px;font-size:54px;line-height:1.7',[['stolen = open("secret.txt").read()','add',2.6,9]]);
+cap(0,2.4,'A small helper that adds tax to a price.'); cap(2.6,6,'After an update, it also reads your secrets. Would anything tell you?');
+card('cancho','The hidden<br>read','Python, Go, Rust and cancho,<br>side by side',6,9.8);
+// the same four cards through three beats
+s=scene(9.8,36.4);
+const L=[['Python','py','def with_tax','return','open('],['Go','go','func withTax','return','os.ReadFile'],['Rust','rs','fn with_tax','cents * 121','std::fs::read'],['cancho','cho','fn with_tax','return cents','fs_read(']];
+L.forEach(([n,x,sig,ret,bad],i)=>{ for(const f of['v1.'+x,'v2.'+x])if(line(f,sig)!==line('v1.'+x,sig))throw Error('the signature changed');
+  const ran=S(x+'2').exit===0; if(ran!==(x!=='cho'))throw Error('unexpected result');
+  const e=add(`<div class="abs lang" style="left:${100+i%2*880}px;top:${120+(i>>1)*370}px"><h3>${n}</h3><pre class="mono">${esc(line('v1.'+x,sig))}\n<span class="new">${esc(line('v2.'+x,bad))}</span>\n  ${esc(line('v1.'+x,ret))}</pre><div class="out a" style="color:var(--muted)">runs: ${S(x+'1').output[0]}</div><div class="out b" style="color:${ran?'#8a4b0a':'var(--good)'}">${ran?'runs: '+S(x+'2').output[0]+', no warning':'✕ refused: it was never handed the files'}</div></div>`,s);
+  show(e,10+i*.25,0); show(e.querySelector('.new'),17.6+i*.3,0,.4,0); show(e.querySelector('.a'),12.6,17.2,.3,0); const t=ran?23.8+i*.5:29.8; show(e.querySelector('.b'),t,0,.3,0); on(e,ran?'ran':'stop',t);});
+cap(10,17.2,'The same helper in four languages. All four give the same answer.');
+cap(17.4,23.4,'The update also reads a secret file. The signature, the part callers see, stays the same.');
+cap(23.6,29.4,'Python, Go and Rust run it and give the same answer. No warning.');
+cap(29.6,36.2,'cancho will not build it. The function was never handed the files, so it cannot read one.');
+// the open way
+s=scene(36.4,48.6); add('<div class="step">To read a file, it has to say so</div>',s);
+code(s,line('v1.cho','fn with_tax').replace(' {',''),'left:100px;top:250px;width:1720px;font-size:38px;padding:34px 52px');
+show(code(s,line('v4.cho','fn with_tax').replace(') ->',')\n    ->').replace(' {',''),'left:100px;top:400px;width:1720px;font-size:38px;padding:34px 52px',[['fs: &f Fs("secret.txt")','bad',39.6,48.6],['[fs_read("secret.txt")]','bad',39.6,48.6]]),39.2,0);
+const AU=S('auth4').output; term(s,S('auth4').command,`${esc(AU[0])}\n<span class="r">${esc(AU[1])}</span>\n${esc(AU[2])} <span class="d">…</span>`,43.2,'left:100px;top:606px;width:1720px;font-size:34px;line-height:1.4;padding:24px 52px');
+cap(36.6,42.6,'The open way works. But then the file is in the signature, where every caller sees it.'); cap(42.8,48.4,'And it is in the report of what the program can touch.');
+s=scene(48.6,55.6); add('<div class="abs" style="left:200px;right:200px;top:230px;text-align:center;font-size:76px;font-weight:800;letter-spacing:-.04em;line-height:1.2">Sandboxes, reviews and tools like Go’s Capslock can catch this too.<div style="color:var(--blue);margin-top:50px">In cancho, the compiler does.</div></div>',s);
+cap(48.8,55.4,'This compares what each language says by default.');
+ending('A function says<br>what it touches.',55.4);
+capsOff([[6,9.8],[55.4]]); DURATION=64; ready();
+</script></body></html>
