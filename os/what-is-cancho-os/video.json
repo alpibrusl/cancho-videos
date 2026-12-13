@@ -1,0 +1,16 @@
+{
+ "name": "cancho-os",
+ "tags": ["cancho-os", "cancho", "operating system", "AI agents", "security", "Raspberry Pi", "QEMU", "Linux", "containers"],
+ "human": {
+  "title": "What is cancho-os? An operating system for agents",
+  "description": "An agent is a new kind of user: fast, with nobody watching, and it may obey what it reads. cancho-os is a small operating system made for that user. It is written in cancho, with no Linux and no C under it, and runs on a Raspberry Pi 4 or 5, or in QEMU on your computer.\n\nThe video gives an agent the same job three ways. A program of yours reads your PIN. A container given one folder does not see it. cancho-os lends the folder to the agent's key, refuses the rest, writes down both, and puts a mistake back. The agent here is a script, so it does the same every time.\n\nA container or a separate Linux user also keeps a program to one folder. cancho-os is young: its SSH has been read only by its author, so use it on a network you trust.\n\nRecorded with cancho-os 0.0.118 in QEMU, built with cancho 0.1.2."
+ },
+ "terminal": {
+  "title": "What is cancho-os? The real commands, on a running system",
+  "description": "Every command behind \"What is cancho-os?\", in real time. The system runs in QEMU, built from source by cancho 0.1.2 just before: you need no board to try it.\n\nRecorded on macOS, 13 December 2026.",
+  "h1": "What is cancho-os?<br>The proof",
+  "p": "Every command, on a running system",
+  "tag": "Terminal recording · real time · 13 Dec 2026",
+  "picture": 45
+ }
+}

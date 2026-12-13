@@ -16,4 +16,6 @@ jobs:
         with: {go-version: '1.27.4', cache: false}
       - run: rustup toolchain install 1.98.1 --profile minimal && rustup default 1.98.1
       - run: curl -fsSL https://raw.githubusercontent.com/alpibrusl/cancho/main/scripts/install.sh | sh -s 0.1.2
+      # os/what-is-cancho-os builds cancho-os and runs it in QEMU, beside a container
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-arm mtools openssh-client
       - run: PATH="$HOME/.local/bin:$PATH" kit/verify.sh

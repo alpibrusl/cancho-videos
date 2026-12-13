@@ -1,0 +1,67 @@
+# The code: github.com/alpibrusl/cancho-videos, os/what-is-cancho-os/demo.sh
+# Two folders. The agent needs WORK. It has no business in PRIVATE
+$ grep . WORK/* PRIVATE/*
+WORK/LIST.TXT:Buy milk
+PRIVATE/PIN.TXT:PIN 4321
+
+# On your computer, what you start can read what you can read
+$ sh -c "cat PRIVATE/PIN.TXT"
+PIN 4321
+
+# A container can be given one folder. Then the other is not there
+$ docker run --rm -v "$PWD/WORK:/WORK" alpine:3.22 cat /PRIVATE/PIN.TXT
+cat: can't open '/PRIVATE/PIN.TXT': No such file or directory
+exit 1
+
+# cancho-os is another system: no Linux and no C under it. The compiler says so
+$ sed -n "/^never/p; /foreign/p" $OS/build/authority.txt
+never touches
+    foreign code
+
+# It is running. Each key is lent something. The agent has one folder
+$ ssh -F ssh.conf owner about
+cancho-os 0.0.118: a kernel written in cancho (QEMU virt)
+
+$ ssh -F ssh.conf owner "cat KEYS.TXT" | sed "s/AAAA[^ ]*/.../"
+1	owner ssh-ed25519 ...
+2	agent ssh-ed25519 ... read:WORK write:WORK the helper
+
+# The agent comes in with its key
+$ ssh -F ssh.conf agent "cat WORK/LIST.TXT"
+1	Buy milk
+
+$ ssh -F ssh.conf agent "cat PRIVATE/PIN.TXT"
+peek: io.permission-denied: permission denied
+  hint: the user running the tool lacks permission for this path; check the permissions of the path and of the directories above it
+  detail: {"path":"PRIVATE/PIN.TXT","errno":13}
+exit 4
+
+# Inside its folder it can still make a mistake
+$ ssh -F ssh.conf agent "replace WORK/LIST.TXT --old milk --new beer --format text"
+replaced 1 in WORK/LIST.TXT
+
+# The system wrote down both: what it was refused, and what it changed
+$ ssh -F ssh.conf owner "cat LOG.TXT" | grep agent | cut -d" " -f1,4-6
+2	2 agent refused-read PRIVATE/PIN.TXT
+3	3 agent write WORK/LIST.TXT
+
+# Put that run back
+$ ssh -F ssh.conf owner "undo run 3"
+{"ok":true,"command":"undo-run","schema":"undo-run.v1","data":{"run":3,"program":"replace","put_back":1,"of":1,"not_undoable_lines":0}}
+
+$ ssh -F ssh.conf owner "cat WORK/LIST.TXT"
+1	Buy milk
+
+# And lend it less: only to read. Nothing has to start again
+$ ssh -F ssh.conf owner "replace KEYS.TXT --old write:WORK --new read:WORK --format text"
+replaced 1 in KEYS.TXT
+
+$ ssh -F ssh.conf agent "replace WORK/LIST.TXT --old milk --new beer --format text"
+replace: io.permission-denied: permission denied
+  hint: the user running the tool lacks permission for this path; check the permissions of the path and of the directories above it
+  detail: {"path":"WORK/LIST.TXT","errno":13}
+exit 4
+
+$ ssh -F ssh.conf agent "cat WORK/LIST.TXT"
+1	Buy milk
+
