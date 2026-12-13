@@ -1,0 +1,16 @@
+{
+ "name": "cancho",
+ "tags": ["cancho", "programming language", "integer overflow", "out of bounds", "undefined behaviour", "C", "Go", "Rust"],
+ "human": {
+  "title": "A number too big, an index too far: C, Go, Rust and cancho",
+  "description": "5,000,000,000 times 2,000,000,000 does not fit in 64 bits. C, Go and Rust's release build print a wrong total and carry on. Rust's testing build stops, and so does cancho, in every build. Then three prices, and somebody asks for the fourth: C reads whatever is next to them, and the other three stop.\n\nC has sanitizers that catch both (-fsanitize=undefined,address), and Rust checks release builds too with -C overflow-checks=on. This compares what each does if you do not ask.\n\nRecorded with cancho 0.1.2, Apple clang, Go 1.27.4 and Rust 1.98.1."
+ },
+ "terminal": {
+  "title": "A number too big, an index too far, in a real terminal (C, Go, Rust, cancho)",
+  "description": "Every command behind \"A number too big, an index too far\", in real time.\n\nRecorded on macOS, 13 December 2026.",
+  "h1": "A number too big:<br>the proof",
+  "p": "Every command, in a real terminal",
+  "tag": "Terminal recording · real time · 13 Dec 2026",
+  "picture": 20
+ }
+}

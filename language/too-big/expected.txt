@@ -1,0 +1,58 @@
+# The code: github.com/alpibrusl/cancho-videos, language/too-big/demo.sh
+# A price times a count. This product is too big for 64 bits. C:
+$ grep -n "price \* count" big.c; cc -O2 -Wall -Wextra big.c -o $OUT/big && $OUT/big 250 3
+5:int64_t total(int64_t price, int64_t count) { return price * count; }
+750
+
+$ $OUT/big 5000000000 2000000000
+-8446744073709551616
+
+# Go
+$ go run big.go 5000000000 2000000000
+-8446744073709551616
+
+# Rust: the build for testing stops, the build for release does not, unless you ask
+$ rustc big.rs -o $OUT/big && $OUT/big 5000000000 2000000000 2>&1 | grep attempt
+attempt to multiply with overflow
+
+$ rustc -O big.rs -o $OUT/big && $OUT/big 5000000000 2000000000
+-8446744073709551616
+
+$ rustc -O -C overflow-checks=on big.rs -o $OUT/big && $OUT/big 5000000000 2000000000 2>&1 | grep attempt
+attempt to multiply with overflow
+
+# cancho: there is one kind of build, and it stops. 132 is how the system reports it
+$ grep -n "price \* count" big.cho; cancho build big.cho --std --backend native -o $OUT/big && $OUT/big 250 3
+4:    return price * count;
+750
+
+$ $OUT/big 5000000000 2000000000
+exit 132
+
+# When you do want it to wrap around, you write that
+$ sed "s/price \* count/wrapping_mul(price, count)/" big.cho > $OUT/wrap.cho; grep -n wrapping_mul $OUT/wrap.cho
+4:    return wrapping_mul(price, count);
+
+$ cancho build $OUT/wrap.cho --std --backend native -o $OUT/wrap && $OUT/wrap 5000000000 2000000000
+-8446744073709551616
+
+# Three prices, and somebody asks for the fourth. C does not say what happens then. Here it is the PIN next to them; gcc -O2 printed 0
+$ grep -n "pin\|4321" far.c; cc -Wall -Wextra far.c -o $OUT/far && $OUT/far 3
+4:struct shop { int prices[3]; int pin; };
+7:    struct shop shop = {{250, 1200, 99}, 4321};
+4321
+
+# Go and Rust stop, and say why
+$ go run far.go 3 2>&1 | head -n 1
+panic: runtime error: index out of range [3] with length 3
+
+$ rustc -O far.rs -o $OUT/far && $OUT/far 3 2>&1 | grep bounds
+index out of bounds: the len is 3 but the index is 3
+
+# cancho stops too
+$ cancho build far.cho --std --backend native -o $OUT/far && $OUT/far 1
+1200
+
+$ $OUT/far 3
+exit 132
+

@@ -13,7 +13,7 @@ Each entry is two videos of the same commands: a short one for people, and the t
 | 3 | [The hidden read](language/hidden-read) A dependency's update also reads your secrets | side by side | Python, Go, Rust | made |
 | 4 | [Lend it one folder](language/one-folder) Somebody asks for `../secret.txt` | side by side | Go, twice: the usual way and `os.Root` | made |
 | 5 | [Errors an agent can fix](language/fix-by-rule) Three mistakes, one answer, three small changes | how to | | made |
-| 6 | A number too big, an index too far: what happens | side by side | C, Go, Rust | next |
+| 6 | [A number too big, an index too far](language/too-big) Which programs go on with a wrong answer | side by side | C, Go, Rust | made |
 | 7 | A dependency is a hash: pin it, change it, see it caught | how to | Go, npm | planned |
 | 8 | How fast is it? The same algorithms, the same checks | side by side | C, Rust | planned |
 | 9 | From source to program with no LLVM: the native backend | story | | planned |
@@ -23,7 +23,7 @@ Each entry is two videos of the same commands: a short one for people, and the t
 
 | # | Video | Kind | Beside | State |
 |---|---|---|---|---|
-| 1 | What is cancho-os? | intro | Linux, containers | planned |
+| 1 | What is cancho-os? | intro | Linux, containers | next |
 | 2 | Boot it on a Raspberry Pi | quick start | | planned |
 | 3 | [The hostile note](os/hostile-note) An agent obeys the wrong instructions | story | | made |
 | 4 | The same hostile note in a container and on cancho-os | side by side | Docker | planned |

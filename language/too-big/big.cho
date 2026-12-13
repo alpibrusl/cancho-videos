@@ -1,0 +1,32 @@
+import std.io;
+
+fn total(price: int, count: int) -> [] int {
+    return price * count;
+}
+
+// The number written in `text`, which holds digits and nothing else.
+fn number[&t](text: &t [byte]) -> [] int {
+    var n = 0;
+    var i = 0;
+    while i < len(text) {
+        n = n * 10 + int_of(text[i]) - 48;
+        i = i + 1;
+    }
+    return n;
+}
+
+fn main(world: World) -> [] int {
+    let Split { io, ffi, fs, heap, args } = split(world);
+    release(ffi);
+    release(fs);
+    release(heap);
+    borrow args as &a in {
+        borrow mut io as &!i in {
+            io.print_int(i, total(number(arg(a, 1)), number(arg(a, 2))));
+            io.write_all(i, "\n");
+        }
+    }
+    release(args);
+    release(io);
+    return 0;
+}

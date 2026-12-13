@@ -11,7 +11,7 @@
  ],
  "human": {
   "title": "An AI agent changes its own operating system. Who checks it?",
-  "description": "An AI agent changes one line of the operating system it runs on, and its computer compiles the new one. It cannot approve it. A second agent, on another computer and with another company's model, makes the same change by itself, builds it too, and says yes only because both files are the same to the last byte.\n\nBoth computers had the same source and the same compiler. Matching files say what the new system was built from, not that the change is good: for that, see \"The bad kernel\".\n\nAnimation of a real run on a Raspberry Pi 4 and a Raspberry Pi 5, 13 December 2026, with Qwen (qwen4:35b-a3b-nvfp4, on a Mac) and Mistral Large 4 (hosted)."
+  "description": "An AI agent changes one line of the operating system it runs on, and its computer compiles the new one. It cannot approve it. A second agent, on another computer and with another company's model, makes the same change by itself, builds it too, and says yes only because both files are the same to the last byte.\n\nThe AI models write the change. The rest is a script with each agent's key: it compares the two files' fingerprints, and sends the second agent's yes only if they match.\n\nBoth computers had the same source and the same compiler. Matching files say what the new system was built from, not that the change is good: for that, see \"The bad kernel\".\n\nAnimation of a real run on a Raspberry Pi 4 and a Raspberry Pi 5, 13 December 2026, with Qwen (qwen4:35b-a3b-nvfp4, on a Mac) and Mistral Large 4 (hosted)."
  },
  "terminal": {
   "title": "Two boards, one answer, in a real terminal (cancho-os on a Raspberry Pi 4 and a Pi 5)",
