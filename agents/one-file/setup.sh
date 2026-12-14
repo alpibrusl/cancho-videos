@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds three of cancho-tools with cancho: hash, write and jsonq, into $SRC/bin. At a fixed commit, in under a minute. Needs cancho 0.1.2 and git.
 set -eu
-REV=97d71a1
+REV=6d0f632
 [ ! -f "$SRC/done" ] || exit 0
 rm -rf "$SRC"; mkdir -p "$SRC/bin"
 git clone -q https://github.com/alpibrusl/cancho-tools "$SRC/cancho-tools"
