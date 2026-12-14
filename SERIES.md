@@ -37,11 +37,10 @@ Each entry is two videos of the same commands: a short one for people, and the t
 
 | # | Video | Kind | Beside | State |
 |---|---|---|---|---|
-| 1 | What is cancho-db? | intro | PostgreSQL, Dolt | planned |
+| 1 | [The log says the agent did it](data/who-did-it) A poisoned feed, a forged change, and who can prove it | side by side | PostgreSQL | made |
 | 2 | A database with branches and tokens | quick start | | planned |
-| 3 | The same injected update | side by side | PostgreSQL, Dolt | planned |
-| 4 | A swarm of agents, one shop | story | | planned |
-| 5 | Ask a table a question: cancho-table | quick start | | planned |
+| 3 | A swarm of agents, one shop | story | | planned |
+| 4 | Ask a table a question: cancho-table | quick start | | planned |
 
 ## 4. Agents at work: cancho-tools, cancho-code, cancho-agent, cancho-token
 

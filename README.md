@@ -27,6 +27,8 @@ Three videos in `os` need no board, because the system runs in QEMU, an emulator
 - `two-boards` and `bad-kernel`, two parts of one recording: `demo-a.sh`, on a Raspberry Pi 4 and a Pi 5
 - `one-yes`: `demo-yes.sh`, in QEMU
 
+`data/who-did-it` builds cancho-db from source and runs it beside PostgreSQL in Docker, on ports 5470 to 5473 of your computer.
+
 ## Make one
 
 ```sh

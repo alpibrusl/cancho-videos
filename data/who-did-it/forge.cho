@@ -1,0 +1,147 @@
+edition 9;
+
+import std.buffer;
+import std.ed25519;
+import std.io;
+import cdb.build;
+import cdb.commit;
+
+// forge LOG KEY > FORGED: the owner of the server writes the agent's last change a second time.
+// It copies the last commit, names the copy as the next one, and signs it with KEY, the server's own signing key:
+// the same signature every honest commit has. The agent's key is not here, because a server never has it.
+
+fn load[&h, &f, &p](heap: &!h Heap, fs: &f Fs(""), path: &p [byte], into: buffer.Buffer) -> [heap, fs_read(""), file_read] buffer.Buffer {
+    var out = into;
+    match open_read(fs, path) {
+        Opened::Failed(e) => {
+        }
+        Opened::Ok(opened) => {
+            var file = opened;
+            region r {
+                let chunk = alloc_slice[r](4096, byte_of(0));
+                borrow mut file as &!handle in {
+                    var going = true;
+                    while going {
+                        match file_read(handle, chunk) {
+                            Read::Got(n) => {
+                                out = buffer.append(heap, out, chunk[0..n]);
+                            }
+                            Read::End => {
+                                going = false;
+                            }
+                            Read::Failed(e) => {
+                                going = false;
+                            }
+                        }
+                    }
+                }
+            }
+            file_close(file);
+        }
+    }
+    return out;
+}
+
+fn digit(c: int) -> [] int {
+    if c >= 'a' && c <= 'f' {
+        return c - 'a' + 10;
+    }
+    return c - '0';
+}
+
+// `n` in decimal, on standard error.
+fn say_number[&i](io: &!i Io, n: int) -> [err_write] int {
+    if n > 9 {
+        say_number(io, n / 10);
+    }
+    let digits = "0123456789";
+    io.error_all(io, digits[n % 10..n % 10 + 1]);
+    return 0;
+}
+
+fn forge[&l, &k, &i](log: &l [byte], key: &k [byte], io: &!i Io) -> [io_write, err_write] int {
+    if len(log) < 44 || len(key) < 64 {
+        io.error_all(io, "usage: forge LOG KEY > FORGED\n");
+        return 2;
+    }
+    // the last commit: a length, its bytes, and 64 bytes of signature
+    var at = 40;
+    var commits = 1;
+    var size = commit.be(log, at, 4);
+    while at + 4 + size + 64 < len(log) {
+        commits = commits + 1;
+        at = at + 4 + size + 64;
+        size = commit.be(log, at, 4);
+    }
+    let last = log[at + 4..at + 4 + size];
+    region r {
+        let seed = alloc_slice[r](32, byte_of(0));
+        var i = 0;
+        while i < 32 {
+            seed[i] = byte_of(digit(int_of(key[2 * i])) * 16 + digit(int_of(key[2 * i + 1])));
+            i = i + 1;
+        }
+        let copy = alloc_slice[r](size, byte_of(0));
+        build.put_bytes(copy, 0, last);
+        // its parent is the commit it copies (version, 2 bytes; how many parents, 4; the first one, 32)
+        let ident = alloc_slice[r](32, byte_of(0));
+        build.id(last, ident);
+        build.put_bytes(copy, 6, ident);
+        // and it is the next of its branch
+        let seq = 38 + 2 + commit.be(last, 38, 2);
+        let number = commit.be(last, seq + 4, 4) + 1;
+        build.put_be(copy, seq + 4, number, 4);
+        let sig = alloc_slice[r](64, byte_of(0));
+        build.id(copy, ident);
+        build.sign(seed, ident, sig);
+        let record = alloc_slice[r](4 + size + 64, byte_of(0));
+        build.log_record(record, 0, copy, sig);
+        io.write_all(io, log);
+        io.write_all(io, record);
+        io.error_all(io, "forge: commit ");
+        say_number(io, commits + 1);
+        io.error_all(io, " is commit ");
+        say_number(io, commits);
+        io.error_all(io, " again, on branch ");
+        io.error_all(io, last[40..seq]);
+        io.error_all(io, ", signed by the server\n");
+    }
+    return 0;
+}
+
+fn main(world: World) -> [] int {
+    let Split { io, ffi, fs, heap, args, net, clock, signals, exec, tty } = split(world);
+    release(ffi);
+    release(net);
+    release(clock);
+    release(signals);
+    release(exec);
+    release(tty);
+    var status = 2;
+    borrow mut heap as &!h in {
+        var log = buffer.empty(h, 65536);
+        var key = buffer.empty(h, 80);
+        borrow args as &a in {
+            borrow fs as &f in {
+                if arg_count(a) == 3 {
+                    log = load(h, f, arg(a, 1), log);
+                    key = load(h, f, arg(a, 2), key);
+                }
+            }
+        }
+        borrow log as &l in {
+            borrow key as &k in {
+                borrow mut io as &!i in {
+                    status = forge(buffer.bytes(l), buffer.bytes(k), i);
+                }
+            }
+        }
+        buffer.drop(h, log);
+        buffer.drop(h, key);
+    }
+    release(args);
+    release(fs);
+    release(io);
+    release(heap);
+    return status;
+}

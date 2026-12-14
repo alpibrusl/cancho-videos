@@ -1,0 +1,16 @@
+{
+ "name": "cancho-db",
+ "tags": ["cancho-db", "cancho", "AI agents", "prompt injection", "AI security", "PostgreSQL", "database", "audit log", "digital signatures"],
+ "human": {
+  "title": "The log says the AI agent did it. Can you prove it?",
+  "description": "An AI agent that looks after a shop's prices reads a poisoned feed and sets every price to one cent. Then we play the owner of the server, and write one more change in the agent's name. Who did what?\n\nOn PostgreSQL the agent has a role set up with care, and it still changes the live prices, because prices are its job. The log names it. But the server writes the log, so whoever runs the server can write the same line again, and nothing in the log tells the two apart. Sending the log to another machine protects the lines already sent. It does not say who wrote them.\n\nOn cancho-db the agent works on a branch, so the shop keeps its prices. Every change is signed twice: by the server, and by whoever made it, with a key the server never gets. We stop the server and check the log without it. Then we forge a change with the server's own key: it passes until we ask for the agent's signature.\n\nOthers do part of this: Dolt is a SQL database with branches and permissions for each one, and it can sign commits with GPG. cancho-db is young: it runs part of PostgreSQL's SQL, and somebody still has to look at a branch before merging it.\n\nThe agent's commands are typed by a script, the same order on each side, and everything runs on one computer. Recorded with cancho-db at commit a9093a7, cancho 0.1.2 and PostgreSQL 16."
+ },
+ "terminal": {
+  "title": "Forging a change in an AI agent's name, on PostgreSQL and cancho-db: the real commands",
+  "description": "Every command behind \"The log says the AI agent did it. Can you prove it?\", in real time: the poisoned feed, the same change on PostgreSQL 16 and on cancho-db, the log checked with the server stopped, and the forged change.\n\nThe forging program is forge.cho, beside the script: it uses only what the server has. Recorded on macOS, 14 December 2026.",
+  "h1": "Who did it?<br>The proof",
+  "p": "Every command, on PostgreSQL and on cancho-db",
+  "tag": "Terminal recording · real time · 14 Dec 2026",
+  "picture": 146
+ }
+}
