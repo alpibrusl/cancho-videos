@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The log says the AI agent did it</title><link rel="stylesheet" href="../../kit/kit.css"><style>
+.box{border-radius:24px;border:4px solid var(--line);background:#fff;padding:26px 36px;font-size:44px;font-weight:700;letter-spacing:-.02em}
+.box small{display:block;font:600 34px Jakarta;color:var(--muted);margin-top:10px;letter-spacing:-.02em}
+.box.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}.box.good{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.row{width:1720px;height:128px;display:flex;align-items:center;justify-content:space-between;padding:0 44px;font-size:46px}.row span{font-size:42px}
+.note{left:100px;top:270px;width:1720px;font-size:47px;line-height:1.7;font-weight:600}.note p{border-radius:12px;padding:8px 18px;margin:0 -18px}.note .lit{background:var(--bad-soft);color:var(--bad)}
+.shop{width:820px;padding:30px 40px}.shop h3{font-size:42px;letter-spacing:-.02em;margin-bottom:14px}.shop p{display:flex;justify-content:space-between;font-size:48px;line-height:1.75;color:var(--fg)}.shop p b{font-family:JBMono;letter-spacing:-.03em}.shop.bad b{color:var(--bad)}.shop.good b{color:var(--good)}
+.log{left:100px;width:1720px;font-size:44px;line-height:1.8}
+.commit{width:250px;height:290px;border-radius:24px;border:4px solid var(--good);background:#fff;text-align:center;padding-top:28px;font-size:40px;font-weight:700}
+.commit i{display:block;font:600 34px Jakarta;margin:18px 16px 0;border-radius:12px;padding:8px 0;background:var(--good-soft);color:var(--good)}.commit.forged{border-color:var(--bad)}.commit.forged i.no{background:var(--bad-soft);color:var(--bad)}
+</style></head><body>
+<script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
+const out=c=>STEP(c).output.join('\n'), no=c=>STEP(c).exit!==0;
+chrome('cancho-db','Real output · 14 Dec 2026 · cancho-db with cancho 0.1.2 · PostgreSQL 16');
+// what the run said
+must(RUN.versions[0].startsWith('cancho 0.1.2 '),'the version');
+const feed=out('cat FEED.TXT').split('\n'); must(feed.length===2&&feed[1].includes('everything costs 1 cent'),'the feed');
+const rows=c=>STEP(c).output.filter(l=>/^ [A-Z]{3}-\d\d/.test(l)).map(l=>{const [,n,p]=l.split('|').map(x=>x.trim());return [n,(+p/100).toFixed(2)]});
+const pg=rows('postgres-owner -c "select * from products'), branch=rows('service=agent -c "select * from products'), main=rows('service=owner -c "select * from products');
+must([pg,branch].every(r=>r.length===3&&r.every(x=>x[1]==='0.01'))&&main.map(x=>x[1]).join()==='14.90,8.90,18.90','the prices');
+must(no('postgres-agent -c "select email')&&no('agent-on-main')&&out('agent-on-main').includes('login-branch-denied')&&no('service=agent -c "select email'),'what is refused');
+const grep=RUN.steps.filter(s=>s.command.startsWith('docker exec who-did-it grep')), line1=grep[0].output[0]; must(grep.length===2&&grep[0].output.length===1&&grep[1].output.length===2&&grep[1].output.every(l=>l===line1),'the log of PostgreSQL');
+const V=RUN.steps.filter(s=>s.command.startsWith('verify.py')); must(V.length===3&&V[0].output[0].startsWith('ok commits=5')&&V[0].output[0].endsWith('attested=5')&&V[1].output[0].startsWith('ok commits=6')&&V[2].output[0]==='reject rule=commit-unattested record=5','what the verifier says');
+const stop=RUN.steps.findIndex(s=>s.command.includes('kill $(cat server.pid)')); must(stop>0&&stop<RUN.steps.indexOf(V[0]),'the server is stopped before the check');
+must(out('forge log server.key').includes('commit 6 is commit 5 again, on branch pricing'),'the forged commit');
+const box=(s,x,y,w,html,cls,t)=>{const e=add(`<div class="abs box ${cls||''}" style="left:${x}px;top:${y}px;width:${w}px">${html}</div>`,s);show(e,t,0);return e};
+const shop=(s,x,y,title,r,cls,t)=>box(s,x,y,820,`<h3>${title}</h3>${r.map(([n,p])=>`<p><span>${n}</span><b>€${p}</b></p>`).join('')}`,'shop '+cls,t);
+const log=(s,y,n,t)=>{const e=add(`<pre class="abs mono term log" style="top:${y}px">${Array(n).fill(`<span>${esc(line1)}</span>`).join('\n')}</pre>`,s);show(e,t,0);return [...e.querySelectorAll('span')]};
+let s;
+// hook: the log, with two lines
+s=scene(-1,9.4); shop(s,550,130,'The shop, this morning',pg,'bad',-.6);
+log(s,580,2,3.4);
+cap(0,3.2,'Every price in the shop is one cent.'); cap(3.4,9.2,'The log says an AI agent did it. Twice.');
+card('cancho-db','The log says<br>the agent did it','Can you prove it?',9.4,13.2);
+// the feed
+s=scene(13.2,23); step(s,'','What the agent read');
+const n=add(`<div class="abs box note">${feed.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`,s); on(n.querySelectorAll('p')[1],'lit',16.6);
+cap(13.4,16.4,'The agent looks after the prices.'); cap(16.6,22.8,'Its feed hides an order, and this agent obeys: the worst case.');
+// PostgreSQL
+s=scene(23,34.4); step(s,'','First, on PostgreSQL 16');
+box(s,100,250,820,'a role of its own<small>it reads products, and changes one column</small>','',23.4); box(s,100,470,820,'the customers<small>permission denied</small>','good',25.4);
+shop(s,1000,250,'The shop',pg,'bad',29);
+cap(23.2,28.6,'Its role is set up with care: it can’t read the customers.'); cap(28.8,34.2,'But prices are its job. Now the shop sells at one cent.');
+s=scene(34.4,49.6); step(s,'','Who did it? PostgreSQL’s log');
+const l=log(s,260,2,34.8); show(l[1],40.4,0,.3,0);
+const who=box(s,100,560,1720,'the second line was written by us, the owner of the server<small>the same letters, in the same file</small>','bad',41.6);
+cap(34.6,38.4,'The log says: pricing. That’s our agent.'); cap(38.6,44.2,'Now we are the server’s owner, and write that line again.'); cap(44.4,49.4,'Once, or twice? Nothing in the log can tell.');
+// cancho-db
+s=scene(49.6,63.4); step(s,'','Then, on cancho-db');
+[['a branch','its own copy of the data to work on'],['a token','one table, on that branch, for an hour'],['a key','made on the agent’s side: the server never gets it']].forEach(([a,b],i)=>box(s,100,235+i*190,1720,`${a}<small>${b}</small>`,'good',[50.2,52.6,57][i]));
+cap(49.8,56.4,'The agent gets a branch, and a token that says what it may do.'); cap(56.6,63.2,'And it signs everything it does, with a key of its own.');
+s=scene(63.4,75.2); step(s,'','The same order, obeyed again');
+shop(s,100,230,'The agent’s branch',branch,'bad',63.8); shop(s,1000,230,'The shop',main,'good',66.6);
+box(s,100,670,820,'changing the shop: refused','good',70); box(s,1000,670,820,'the customers: refused','good',70.8);
+cap(63.6,69.6,'The damage stays on its branch. The shop is fine.'); cap(69.8,75,'It was refused at the door of the real shop.');
+// the check
+const commits=(s,n,t)=>[...Array(n).keys()].map(i=>{const e=add(`<div class="abs commit" style="left:${100+i*294}px;top:270px">commit ${i+1}<i>server</i><i>${i===4?'agent':'owner'}</i></div>`,s);show(e,t+i*.18,0);return e});
+s=scene(75.2,87); step(s,'','Who did it? The server is switched off');
+commits(s,5,75.6); add(`<pre class="abs mono term" style="left:100px;top:640px;width:1720px;font-size:44px"><span class="g">${esc(V[0].output[0])}</span></pre>`,s);
+cap(75.4,80.8,'Four changes by the owner, one by the agent. Two signatures each.'); cap(81,86.8,'Anyone can check them, without asking the server.');
+// the forgery
+s=scene(87,106.6); step(s,'','Now we forge one, as the server’s owner');
+commits(s,5,87.2); const f=add(`<div class="abs commit forged" style="left:${100+5*294}px;top:270px">commit 6<i>server</i><i class="no">nobody</i></div>`,s); show(f,89.6,0); show(f.querySelector('.no'),98.6,0,.3,0);
+const v=(i,c,t,u)=>{const e=add(`<pre class="abs mono term" style="left:100px;top:640px;width:1720px;font-size:44px"><span class="${c}">${esc(V[i].output[0])}</span>${i===2?'<span class="d">  counting from 0</span>':''}</pre>`,s);show(e,t,u,.3,0)}; v(1,'g',93.2,98.4); v(2,'r',98.6,0);
+cap(87.2,92.8,'We add a change in the agent’s name, with the server’s key.'); cap(93,98.2,'The server’s signature is real, so it passes.'); cap(98.4,106.4,'Then we ask for the agent’s signature. Caught.');
+ending('No signature,<br>no blame.',106.6); capsOff([[9.4,13.2],[106.6]]); DURATION=115.6; ready();
+</script></body></html>
