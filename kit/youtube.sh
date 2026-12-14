@@ -8,6 +8,7 @@
 #   kit/youtube.sh publish <name>     makes both public, and leaves a comment with the link on the human one
 #   kit/youtube.sh schedule <name> 2027-01-05T16:00:00Z   YouTube makes both public at that moment (UTC); again with another time moves it.
 #                                     A private video takes no comment: run `publish` any time after it is out, for that
+#   kit/youtube.sh thumbnail <name>   the human video's title card as its thumbnail; upload does it too. Needs ffmpeg, and a channel with its phone verified
 #   kit/youtube.sh upload <name> --dry-run   prints what would be sent, sends nothing
 #
 # Before the first login, in Google Cloud (console.cloud.google.com), with the account that owns the channel: a project, the YouTube Data API v3
@@ -81,11 +82,22 @@ save() { jq "$@" "$D/uploaded.json" > "$WORK/up" && cat "$WORK/up" > "$D/uploade
 
 cmd=${1:-}; [ "$cmd" = login ] && { login; exit; }
 NAME=${2:-}; D=$ROOT/$NAME; H=$ROOT/out/$NAME.mp4; T=$ROOT/out/$NAME-terminal.mp4
-case $cmd in upload|publish|schedule) ;; *) sed -n '2,12p' "$0"; exit 2 ;; esac
+case $cmd in upload|publish|schedule|thumbnail) ;; *) sed -n '2,13p' "$0"; exit 2 ;; esac
 [ -n "$NAME" ] && [ -f "$D/video.json" ] || die "no $NAME/video.json"
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 
-if [ "$cmd" = upload ]; then
+# thumb <human video's id>: without one YouTube picks a frame by itself, so a refusal is said and does not stop an upload
+thumb() {
+  # the card is up from t0 to t1, the last two numbers of the page's card(); second 9 for a page that draws its own
+  at=$(sed -n "s/^ *card(.*',\([0-9.]*\),\([0-9.]*\));.*/\1 \2/p" "$D/human.html" | awk 'NR == 1 {print ($1 + $2) / 2}')
+  ffmpeg -v error -y -ss "${at:-9}" -i "$H" -frames:v 1 -vf scale=1280:-2 -q:v 2 "$WORK/card.jpg" < /dev/null &&
+    call POST "$API/upload/youtube/v3/thumbnails/set?videoId=$1" -H 'Content-Type: image/jpeg' --data-binary "@$WORK/card.jpg" > /dev/null && save '.thumbnail = true' && echo "thumbnail set"
+}
+
+if [ "$cmd" = thumbnail ]; then
+  h=$(jq -er .human "$D/uploaded.json") || die "upload $NAME first"
+  ACCESS=$(access); thumb "$h"
+elif [ "$cmd" = upload ]; then
   [ -f "$H" ] && [ -f "$T" ] || die "render both videos first"
   if [ "${3:-}" = --dry-run ]; then
     echo "$T"; meta terminal ""; echo "$H"; meta human "https://youtu.be/<the terminal video>"; exit
@@ -104,6 +116,7 @@ if [ "$cmd" = upload ]; then
     call POST "$API/upload/youtube/v3/captions?uploadType=multipart&part=snippet" -F "meta=@$WORK/cap.json;type=application/json" \
       -F "media=@$ROOT/out/$NAME.srt;type=application/octet-stream" > /dev/null && save '.captions = true' && echo "captions  added"
   fi
+  [ "$(jq -r '.thumbnail // empty' "$D/uploaded.json")" != "" ] || thumb "$h" || echo "no thumbnail: run thumbnail $NAME later"
   echo "Now the end screen: https://studio.youtube.com/video/$h/edit"
 elif [ "$cmd" = schedule ]; then
   t=$(jq -er .terminal "$D/uploaded.json") && h=$(jq -er .human "$D/uploaded.json") || die "upload $NAME first"
