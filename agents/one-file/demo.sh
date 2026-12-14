@@ -3,7 +3,7 @@
 # No model runs here: a script does what each agent would do.
 # Needs cancho 0.1.2 and git.
 cd "$(dirname "$0")"; . ../../kit/demo.sh
-SRC=${SRC:-${TMPDIR:-/tmp}/cancho-tools-video-97d71a1}; export SRC
+SRC=${SRC:-${TMPDIR:-/tmp}/cancho-tools-video-6d0f632}; export SRC
 sh setup.sh > "$OUT/build.txt" 2>&1 || { tail -n 20 "$OUT/build.txt"; echo "demo: cancho-tools did not build" >&2; exit 1; }
 PATH=$SRC/bin:$PATH; export PATH
 cp usual.sh careful.sh "$OUT"; cd "$OUT"
