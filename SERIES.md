@@ -26,7 +26,7 @@ Each entry is two videos of the same commands: a short one for people, and the t
 | 1 | [What is cancho-os?](os/what-is-cancho-os) What, why, and how it is different | intro | Linux, containers | made |
 | 2 | Boot it on a Raspberry Pi | quick start | | planned |
 | 3 | [The hostile note](os/hostile-note) An agent obeys the wrong instructions | story | | made |
-| 4 | The same hostile note in a container and on cancho-os | side by side | Docker | planned |
+| 4 | [The same hostile note in a container and on cancho-os](os/note-in-a-container) Four orders: three about files, and one to call out | side by side | Docker | made |
 | 5 | One agent approves another's tool | story | | planned |
 | 6 | [Who said yes?](os/who-said-yes) An agent lends another one less than it has, and a file is followed back to the person | story | | made |
 | 7 | [Two boards, one answer](os/two-boards) An agent changes its own operating system, and another one checks it | story | | made |

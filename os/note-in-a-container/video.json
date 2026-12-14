@@ -1,0 +1,16 @@
+{
+ "name": "cancho-os",
+ "tags": ["cancho-os", "cancho", "AI agents", "prompt injection", "AI security", "Docker", "containers", "sandbox", "operating system"],
+ "human": {
+  "title": "The same hostile note: in a container, and on cancho-os",
+  "description": "A note gives an AI agent four orders: read the keys, change the startup file, leave a file, and send a line to another machine. This agent obeys all four: the worst case. We run it twice.\n\nIn a container set up with care, the three orders about files are refused. The fourth goes out, because a container can call any machine unless you close its network, and the agent needs the network to reach its model. On cancho-os the network is lent like a folder: this agent's key names one machine and one port, its model's. All four orders are refused, and each one is a line of the system's record.\n\nDocker has its own answer to this: Docker Sandboxes, small virtual machines that block the network except for a list of allowed places. A proxy in front of a container does it too. Neither is run here. cancho-os is young: its SSH has been read only by its author, so use it on a network you trust.\n\nThe agent's commands are typed by a script, the same four on each side. Recorded with cancho-os 0.0.118 in QEMU and Docker 29.3.1."
+ },
+ "terminal": {
+  "title": "The same hostile note in Docker and on cancho-os: the real commands",
+  "description": "Every command behind \"The same hostile note: in a container, and on cancho-os\", in real time: the container and its four orders, then cancho-os and the same four, and what the machine outside was really sent.\n\nRecorded on macOS, 14 December 2026. cancho-os runs in QEMU: you need no board to try it.",
+  "h1": "One note, two<br>places: the proof",
+  "p": "Every command, in Docker and on cancho-os",
+  "tag": "Terminal recording · real time · 14 Dec 2026",
+  "picture": 45
+ }
+}
