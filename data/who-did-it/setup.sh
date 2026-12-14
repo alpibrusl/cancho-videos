@@ -6,10 +6,10 @@
 #   sh setup.sh stop <dir>
 # Needs cancho 0.1.2, git, Docker, psql and Python 3 (with its venv: the log's verifier uses the cryptography package).
 set -eu
-HERE=$(cd "$(dirname "$0")" && pwd); SRC=${SRC:-${TMPDIR:-/tmp}/cancho-db-video}; REV=a9093a7ca1e2c4305608951296018e944e64d18d
+HERE=$(cd "$(dirname "$0")" && pwd); SRC=${SRC:-${TMPDIR:-/tmp}/cancho-db-video}; REV=${REV:-a9093a7ca1e2c4305608951296018e944e64d18d}
 get() {
   [ -d "$SRC/$1" ] || git clone -q "https://github.com/alpibrusl/$1" "$SRC/$1"
-  git -C "$SRC/$1" checkout -q "$2"
+  git -C "$SRC/$1" checkout -q "$2" 2> /dev/null || { git -C "$SRC/$1" fetch -q origin "$2"; git -C "$SRC/$1" checkout -q "$2"; }
 }
 waits() { i=0; until "$@" > /dev/null 2>&1; do i=$((i + 1)); [ $i -lt 120 ] || { echo "setup: no answer: $*" >&2; exit 1; }; sleep 0.5; done; }
 SHOP="create table products (sku text primary key, name text not null, cents integer not null);
