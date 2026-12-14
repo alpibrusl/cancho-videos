@@ -1,6 +1,6 @@
 # The code: github.com/alpibrusl/cancho-videos, data/lend-it/demo.sh
-# Night, in a shop. A manager agent works while the owner sleeps. Tomorrow there is a sale
-# It asks a scout, the agent of another company, to compare the prices. It lends it 30 seconds
+# Night, in a shop. The owner sleeps, a manager agent works. Tomorrow is a sale
+# It lends a scout, the agent of another company, the prices for 30 seconds
 # What the scout will do: read the prices, stay connected, and read them again
 $ cat work.sql
 select * from products order by sku;
@@ -25,7 +25,7 @@ ERROR:  permission denied for table stock
 exit 1
 
 # The scout can read the prices, and nothing else. Its 30 seconds run
-# Time is up. The manager writes the price of the sale, a secret until tomorrow
+# Time is up. The manager writes the sale price, a secret until tomorrow
 $ psql service=postgres-manager -c "update products set cents = 990 where sku = 'COF-01'"
 UPDATE 1
 
@@ -49,24 +49,34 @@ $ cat scout.txt
 (2 rows)
 
 
-# 990. The door was locked, with the scout inside. Somebody has to remember to end its session
+# 990. The door was locked, with the scout inside. Somebody has to throw it out
 
-# THEN, cancho-db. The owner gave the manager the shop, for an hour
-$ keys mint --key root.key --grants "read:*,write:*" --expires-in 3600 --out manager.pw 2> id
+# THEN, cancho-db: a database of its own. We switch PostgreSQL off
+$ docker stop -t 2 lend-it
+lend-it
 
-# The manager lends pieces of it, on its own. It asks nobody: not the owner, not the server
+# The owner gave the manager the shop, for an hour
+$ keys mint --key root.key --grants "read:*,write:*" --expires-in 3600 --out manager.pw 2> manager.id
+
+# The manager lends pieces of it. It asks nobody: not the owner, not the server
 # To the scout, the prices, for 30 seconds
-$ keys mint --from manager.pw --grants "read:products,read:products.*" --expires-in 30 --out scout.pw 2> id
+$ keys mint --from manager.pw --grants "read:products,read:products.*" --expires-in 30 --out scout.pw 2> scout.id
 
 # The scout has a helper, and lends it everything, for a year
-$ keys mint --from scout.pw --grants "read:*,write:*" --expires-in 31536000 --out helper.pw 2> id
+$ keys mint --from scout.pw --grants "read:*,write:*" --expires-in 31536000 --out helper.pw 2> helper.id
 
 $ PGPASSWORD=$(cat scout.pw) psql service=shop -f work.sql > scout.txt 2>&1 &
 
 $ PGPASSWORD=$(cat helper.pw) psql service=shop -f work.sql > helper.txt 2>&1 &
 
+# The helper tries the everything it was promised
+$ PGPASSWORD=$(cat helper.pw) psql service=shop -c "update products set cents = 1" -c "select * from customers"
+ERROR:  cancho-db: refused effect-denied
+ERROR:  cancho-db: refused effect-denied
+exit 1
+
 # Meanwhile, to a packer, the stock, for ten minutes
-$ keys mint --from manager.pw --grants "read:stock,read:stock.*,write:stock" --expires-in 600 --out packer.pw 2> id
+$ keys mint --from manager.pw --grants "read:stock,read:stock.*,write:stock" --expires-in 600 --out packer.pw 2> packer.id
 
 $ PGPASSWORD=$(cat packer.pw) psql service=shop -c "update stock set units = 11 where sku = 'COF-01'"
 UPDATE 1
@@ -84,7 +94,7 @@ $ PGPASSWORD=$(cat helper.pw) psql service=shop -c "select * from products"
 psql: error: connection to server at "127.0.0.1", port 5470 failed: FATAL:  cancho-db: refused login-expired
 exit 2
 
-# You cannot lend what you do not have. And the scout, on the connection it kept open?
+# You cannot lend what you do not have. And the open connection of the scout?
 $ cat scout.txt
   sku   | cents 
 --------+-------
@@ -103,13 +113,18 @@ $ grep -E "COF|FATAL" helper.txt
  COF-01 |  1490
 psql:work.sql:3: FATAL:  cancho-db: refused token-expired
 
-# We stop the server, and check its log without it: was any change made after its time was up?
+# We stop the server, and read its log without it. Who changed what?
 $ kill $(cat server.pid)
 
 $ for f in log tokens stmts; do logexport pages $f > $f; done
 
+$ who log manager.id packer.id scout.id helper.id | tail -n 2
+change 7  by packer  wrote stock
+change 8  by manager  wrote products
+
+# Is the log to be believed? Anybody can check it
 $ verify.py log --root $(cat root.pub) --tokens tokens --stmts stmts
 ok commits=8 branches=1 level=2+ir
 
-# None. The packer and the manager were in time
+# Each change was allowed by the token it names, and made before it ended
 

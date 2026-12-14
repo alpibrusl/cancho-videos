@@ -6,6 +6,8 @@
 .who{height:200px;padding:24px 34px}.who small{font-size:34px}.who.gone{opacity:.95;border-color:var(--line);background:#f1f0ec;color:var(--muted)}.who.ask small{color:var(--bad)}
 .bar{height:26px;border-radius:13px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:13px;background:var(--good)}
 .wire{background:var(--fg);border-radius:4px}
+.who s{color:var(--bad);text-decoration-thickness:5px}.say{height:250px;font-size:52px}.say small{font-size:38px;line-height:1.35}
+.audit{width:1720px;height:120px;display:flex;align-items:center;gap:60px;padding:0 44px;font-size:48px}.audit span{width:420px;color:var(--muted);font-size:42px}.audit b{width:420px}
 </style></head><body>
 <script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
 const out=c=>STEP(c).output.join('\n'), no=c=>STEP(c).exit!==0, all=c=>RUN.steps.filter(s=>s.command===c);
@@ -18,7 +20,7 @@ const day=pgr.slice(0,2), sale=pgr.slice(2); must(day.map(x=>x[1]).join()==='14.
 must(dbr.map(x=>x[1]).join()==='14.90,8.90'&&db.some(l=>l.includes('refused token-expired')),'cancho-db: the scout is cut off');
 must(out('FATAL" helper.txt').includes('1490')&&!out('FATAL" helper.txt').includes('990')&&out('FATAL" helper.txt').includes('refused token-expired'),'its helper too');
 must(no('postgres-scout -c "select * from products')&&out('postgres-scout -c "select * from products').includes('authentication failed')&&no('postgres-scout -c "select * from stock'),'what PostgreSQL refuses');
-must(no('helper.pw) psql service=shop -c')&&out('helper.pw) psql service=shop -c').includes('login-expired')&&no('packer.pw) psql service=shop -c "select * from customers'),'what cancho-db refuses');
+must(no('helper.pw) psql service=shop -c "select * from products')&&out('helper.pw) psql service=shop -c "select * from products').includes('login-expired')&&no('packer.pw) psql service=shop -c "select * from customers'),'what cancho-db refuses');
 const life=f=>+STEP(`--out ${f}.pw`).command.match(/--expires-in (\d+)/)[1]; must([life('manager'),life('packer'),life('scout'),life('helper')].join()==='3600,600,30,31536000','how long each was lent');
 must(out('cat lend.sql').includes("interval '30 seconds'"),'the same 30 seconds on PostgreSQL');
 const V=STEP('verify.py').output[0]; must(/^ok commits=\d+ /.test(V)&&RUN.steps.findIndex(s=>s.command.includes('kill $(cat server.pid)'))<RUN.steps.indexOf(STEP('verify.py')),'the log, checked with the server stopped');
@@ -27,44 +29,62 @@ const price=(s,x,y,w,title,r,t,hot)=>{const e=box(s,x,y,w,`<h3>${title}</h3>${r.
 // a loan running out: full at a, empty at b
 const bar=(s,x,y,w,a,b,t=a)=>{const e=add(`<div class="abs bar" style="left:${x}px;top:${y}px;width:${w}px"><i></i></div>`,s);show(e,t,0,.3,0);const i=e.firstChild,n=60;i.style.transformOrigin='0 50%';anim(i,'x',[...Array(n+1).keys()].map(k=>[a+(b-a)*k/n,-w*k/n]));return e};
 const wire=(s,x,y,w,h,t)=>show(add(`<div class="abs wire" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>`,s),t,0,.3,0);
+const tries=STEP('helper.pw) psql service=shop -c "update products set cents = 1"'); must(tries.exit!==0&&tries.output.length===2&&tries.output.every(l=>l.includes('refused effect-denied')),'the helper may not write, nor read the customers');
+const off=RUN.steps.findIndex(s=>s.command.startsWith('docker stop')); must(off>0&&off<RUN.steps.indexOf(STEP('--out manager.pw')),'PostgreSQL is off before cancho-db has its turn');
+const did=STEP('who log').output.map(l=>/^change (\d+)  by (\w+)  wrote (\w+)$/.exec(l).slice(1)); must(did.map(d=>d.slice(1).join()).join(' ')==='packer,stock manager,products','who changed what');
 let s;
 // hook
 s=scene(-1,10); box(s,100,180,820,'an AI agent’s access<small>to the prices, for 30 seconds</small>','',-.6); bar(s,100,360,820,0,3.4,-.6);
 const over=box(s,100,440,820,'access: over','good',3.6); price(s,1000,180,820,'On its screen, after that',sale,5,true);
 cap(0,3.4,'An AI agent may read your prices for 30 seconds.'); cap(3.6,9.8,'Its time is over. And it’s still reading the new ones.');
-card('cancho-db','Lend it<br>30 seconds','Access that ends when it should',10,14);
+card('cancho-db','Lend it<br>30 seconds','Passed on, never stretched',10,14.4);
 // the cast
-s=scene(14,30.6); step(s,'','Night, in a shop');
-wire(s,700,330,200,6,19.4); wire(s,700,560,200,6,22.4);
-const who=(s,x,y,w,n,d,cls,t)=>box(s,x,y,w,`${n}<small>${d}</small>`,'who '+(cls||''),t);
-who(s,100,340,600,'the manager','an agent: it runs the shop<br>while the owner sleeps','',14.4); who(s,900,230,920,'the packer','an agent of the shop: it counts the stock','',19.4); who(s,900,460,920,'the scout','the agent of another company:<br>it compares prices','',22.4);
-cap(14.2,19,'The owner sleeps. A manager agent runs the shop.'); cap(19.2,24.6,'It has help: a packer, and a scout from another company.'); cap(24.8,30.4,'Each needs a little access, for a little while.');
+s=scene(14.4,30); step(s,'','Night, in a shop');
+wire(s,700,330,200,6,19.6); wire(s,700,560,200,6,22.2);
+const who=(s,x,y,w,n,d,cls,t,u)=>box(s,x,y,w,`${n}<small>${d}</small>`,'who '+(cls||''),t,u);
+who(s,100,340,600,'the manager','an agent: it runs the shop<br>while the owner sleeps','',14.8); who(s,900,230,920,'the packer','an agent of the shop: it counts the stock','',19.6); who(s,900,460,920,'the scout','the agent of another company:<br>it compares prices','',22.2);
+cap(14.6,19.2,'The owner sleeps. A manager agent runs the shop.'); cap(19.4,24.4,'It has help: a packer, and a scout from another company.'); cap(24.6,29.8,'Each needs a little access, for a little while.');
+// what a loan says
+s=scene(30,42.4); step(s,'','The manager lends the scout');
+[['the prices','and nothing else<br>of the shop'],['to read','not to change'],['30 seconds','and then it is over']].forEach(([a,b],i)=>box(s,100+i*585,260,550,`${a}<small>${b}</small>`,'say',30.4+i*1.5));
+box(s,100,560,1720,'whoever gets it can pass on less, never more','good',36.6);
+cap(30.2,36.2,'A loan says three things: what, to do what, and for how long.'); cap(36.4,42.2,'And it should hold, whoever it is passed on to.');
 // the secret
-s=scene(30.6,42); step(s,'','Tomorrow there is a sale');
-price(s,100,240,820,'Today',day,31); price(s,1000,240,820,'Tomorrow',sale,33.6,true);
-cap(30.8,36.4,'Tonight the manager writes the new price. Until tomorrow, it’s a secret.'); cap(36.6,41.8,'So the scout gets the prices for 30 seconds, before that.');
+s=scene(42.4,53); step(s,'','Tomorrow there is a sale');
+price(s,100,240,820,'Today',day,42.8); price(s,1000,240,820,'Tomorrow',sale,45,true);
+cap(42.6,47.8,'Tonight the manager writes the new price. Until tomorrow, it’s a secret.'); cap(48,52.8,'So the scout gets its 30 seconds before that.');
 // PostgreSQL
-s=scene(42,66); step(s,'','First, on PostgreSQL 16');
-box(s,100,230,820,'a role for the scout<small>it reads the prices, and ends in 30 seconds</small>','',42.4); bar(s,100,410,820,44,50.4,43);
-box(s,100,480,820,'coming in again<small>refused: its time is over</small>','good',51.6);
-price(s,1000,230,820,'The scout’s screen',day,45,false); price(s,1000,230,820,'The scout’s screen',sale,57,true);
-box(s,1000,570,820,'the secret is out','bad',57.8);
-cap(42.2,46.8,'The manager makes it a role with an end.'); cap(47,51.2,'The scout reads, and stays connected.'); cap(51.4,56.4,'Time is up: the door is locked.'); cap(56.6,61.2,'But the scout was still inside.'); cap(61.4,65.8,'Somebody has to remember to end its session.');
-// cancho-db: the chain
-s=scene(66,95); step(s,'','Then, on cancho-db');
-wire(s,500,540,100,6,73); wire(s,600,333,6,213,73); wire(s,600,330,100,6,73); wire(s,600,540,6,216,76.4); wire(s,600,750,100,6,76.4); wire(s,1220,750,100,6,81.6);
-const P=(x,y,w,n,d,t)=>who(s,x,y,w,n,d,'',t);
-P(100,440,400,'manager','everything,<br>for an hour',66.6); P(700,230,520,'packer','the stock,<br>for ten minutes',73); P(700,650,520,'scout','the prices,<br>for 30 seconds',76.4);
-const H=who(s,1320,650,500,'its helper','told: everything,<br>for a year','ask',81.6); show(who(s,1320,650,500,'its helper','gets: the prices,<br>for 30 seconds','good',87.6),87.6,0,.4,0);
-cap(66.2,72.6,'The owner lent the manager the whole shop, for an hour.'); cap(72.8,77.6,'It lends on: less, and for less time.'); cap(77.8,81.2,'No need to wake the owner, or ask the server.'); cap(81.4,87,'The scout lends on too: everything, it says, for a year.'); cap(87.2,94.8,'You can’t lend what you don’t have.');
+s=scene(53,77); step(s,'','First, on PostgreSQL 16');
+box(s,100,230,820,'a role for the scout<small>it reads the prices, and ends in 30 seconds</small>','',53.4); bar(s,100,410,820,55,61.4,54);
+box(s,100,480,820,'coming in again<small>refused: its time is over</small>','good',62.6);
+price(s,1000,230,820,'The scout’s screen',day,56,false); price(s,1000,230,820,'The scout’s screen',sale,68,true);
+box(s,1000,570,820,'the secret is out','bad',68.8);
+cap(53.2,57.8,'The manager makes it a role with an end.'); cap(58,62.2,'The scout reads, and stays connected.'); cap(62.4,67.4,'Time is up: the door is locked.'); cap(67.6,72.2,'But the scout was still inside.'); cap(72.4,76.8,'Somebody has to remember to end its session.');
+// cancho-db
+s=scene(77,90.6); step(s,'','Then, on cancho-db');
+box(s,100,230,1720,'a database of its own<small>PostgreSQL is switched off: it is not underneath</small>','',77.4);
+box(s,100,430,1720,'at every request, its server asks<small>Is your time over? May you do this?</small>','good',82.6); box(s,100,630,1720,'on connections already open, too','good',86.6);
+cap(77.2,82.2,'cancho-db isn’t a layer on PostgreSQL. It’s its own database.'); cap(82.4,90.4,'Its server checks the loan at every request, not only at the door.');
+// the chain
+s=scene(90.6,115.4); step(s,'','Who lends to whom');
+wire(s,500,540,100,6,95.4); wire(s,600,333,6,213,95.4); wire(s,600,330,100,6,95.4); wire(s,600,540,6,216,98); wire(s,600,750,100,6,98); wire(s,1220,750,100,6,104.2);
+who(s,100,440,400,'manager','everything,<br>for an hour','',91); who(s,700,230,520,'packer','the stock,<br>for ten minutes','',95.4); who(s,700,650,520,'scout','read the prices,<br>for 30 seconds','',98);
+who(s,1320,650,500,'its helper','promised: everything,<br>for a year','ask',104.2,109.2); who(s,1320,650,500,'its helper','<s>everything, for a year</s><br>the prices, 30 seconds','good',109);
+cap(90.8,95,'The owner lent the manager the whole shop, for an hour.'); cap(95.2,99.4,'It lends on: less, and for less time.'); cap(99.6,103.8,'No need to wake the owner, or ask the server.'); cap(104,108.8,'The scout promises its helper everything, for a year.'); cap(109,115.2,'You can’t lend what you don’t have. So it gets 30 seconds.');
+// the helper tries
+s=scene(115.4,127.4); step(s,'','The helper tries its “everything”');
+[['change a price','refused'],['read the customers','refused'],['come back after the 30 seconds','refused']].forEach(([a,b],i)=>add(`<div class="abs box audit good" style="left:100px;top:${240+i*150}px;justify-content:space-between"><div>${a}</div><div>${b}</div></div>`,s));
+[...s.querySelectorAll('.audit')].forEach((e,i)=>show(e,[115.8,117.8,122][i],0));
+cap(115.6,121.6,'The promise was bigger than the loan. Only the loan counts.'); cap(121.8,127.2,'And its year ended with the scout’s 30 seconds.');
 // time is up
-s=scene(95,114.6); step(s,'','Time is up');
-price(s,100,230,820,'The scout’s screen',day,95.4); price(s,1000,230,820,'Its helper’s screen',day,95.4); bar(s,100,570,820,96,100.6,95.4); bar(s,1000,570,820,96,100.6,95.4);
-const cut=x=>box(s,x,620,820,'asked again: cut off<small>refused token-expired, and disconnected</small>','good',100.8); cut(100); cut(1000);
-cap(95.2,100.6,'Both read today’s prices, and stay connected.'); cap(100.8,106.6,'Time is up. They ask again, and are cut off.'); cap(106.8,114.4,'The manager writes the sale. Nobody outside has seen it.');
-// the check
-s=scene(114.6,124.4); step(s,'','The log, checked with the server switched off');
-add(`<pre class="abs mono term" style="left:100px;top:270px;width:1720px;font-size:48px"><span class="g">${esc(V)}</span></pre>`,s); box(s,100,450,1720,'every change was made by someone allowed to, in time<small>anyone can check it</small>','good',117.6);
-cap(114.8,124.2,'Nothing was changed by anyone whose time was up.');
-ending('When time is up,<br>it’s over.',124.4); capsOff([[10,14],[124.4]]); DURATION=133.4; ready();
+s=scene(127.4,145); step(s,'','Time is up');
+price(s,100,230,820,'The scout’s screen',day,127.8); price(s,1000,230,820,'Its helper’s screen',day,127.8); bar(s,100,570,820,128.4,132.8,127.8); bar(s,1000,570,820,128.4,132.8,127.8);
+const cut=x=>box(s,x,620,820,'asked again: cut off<small>refused token-expired, and disconnected</small>','good',133); cut(100); cut(1000);
+cap(127.6,132.8,'Both had read today’s prices, and stayed connected.'); cap(133,138.2,'Time is up. They ask again, and are cut off.'); cap(138.4,144.8,'The manager writes the sale. Nobody outside has seen it.');
+// who changed what
+s=scene(145,164.6); step(s,'','Who changed what? The log says');
+did.forEach(([n,by,what],i)=>show(add(`<div class="abs box audit" style="left:100px;top:${230+i*145}px"><span>change ${n}</span><b>${by}</b><div>wrote ${what}</div></div>`,s),145.6+i*1.4,0));
+add(`<pre class="abs mono term" style="left:100px;top:535px;width:1720px;font-size:44px"><span class="g">${esc(V)}</span></pre>`,s); show(s.lastChild,152.4,0); box(s,100,735,1720,'each change: allowed, and made in time','good',158.4);
+cap(145.2,151.8,'Every change names the loan it was made with.'); cap(152,158,'Now the server is off. Anyone can check the log without it.'); cap(158.2,164.4,'No change was made by anyone whose time was up.');
+ending('You can lend it.<br>You can’t stretch it.',164.6); capsOff([[10,14.4],[164.6]]); DURATION=173.6; ready();
 </script></body></html>

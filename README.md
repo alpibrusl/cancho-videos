@@ -40,6 +40,8 @@ kit/youtube.sh upload language/quick-start   # private, the terminal video first
 
 Rendering needs Python with `playwright` (and its chromium), `ffmpeg` and `asciinema`. `render.py <video> --stills 5,18 <dir>` is a quick look.
 
+The terminal video is the recording as it was. `COLS=84 kit/record.sh <video>` records fewer columns, so its letters are larger, and `"zoom": [["a text", 4]]` under `terminal` in `video.json` brings the line with that text close for 4 seconds when it appears.
+
 The style for people: a hook (6 s), the title card, the story, the proof, one takeaway, and the closing card with the terminal video on its right (the YouTube end-screen element goes there: left 56%, top 35%, width 40%). Captions stay in the bottom strip, under 15 words. Green is allowed, red is refused. The top right says what the picture is: which versions, which machine, which date.
 
 Licence EUPL-1.2, copyright Alpibru S.L. ([`LICENSE`](LICENSE)); [`THIRD_PARTY.md`](THIRD_PARTY.md) for the fonts and the picture.
