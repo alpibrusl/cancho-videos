@@ -66,7 +66,7 @@ user=pricing
 dbname=main
 S
   # PostgreSQL 16: every change goes to its log, with the name of who made it
-  docker run -d --name who-did-it --tmpfs /log:mode=1777 -p 127.0.0.1:5471:5432 -e POSTGRES_PASSWORD=owner -e POSTGRES_DB=shop postgres:16 \
+  docker run -d --name who-did-it --tmpfs /log:mode=0777 -p 127.0.0.1:5471:5432 -e POSTGRES_PASSWORD=owner -e POSTGRES_DB=shop postgres:16 \
     -c logging_collector=on -c log_directory=/log -c log_filename=postgres.log -c log_statement=mod -c 'log_line_prefix=%u: ' > /dev/null
   waits psql service=postgres-owner -c 'select 1'
   psql -q service=postgres-owner -c "$SHOP" > /dev/null
