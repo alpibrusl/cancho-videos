@@ -7,7 +7,7 @@
 .sheet{padding:28px 40px;height:330px}.sheet h3{font-size:42px;letter-spacing:-.02em;margin-bottom:16px;color:var(--fg)}.sheet p{display:flex;gap:40px;font-size:52px;line-height:1.6;color:#a9a493;font-weight:600}.sheet p i{font:600 44px/1.9 JBMono;color:var(--muted)}.sheet p.in{color:var(--good);font-weight:800}.sheet p.lost{color:var(--bad);font-weight:800}
 </style></head><body>
 <script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
-chrome('cancho-tools','Real output · 14 Dec 2026 · cancho-tools 3ed04de, built with cancho 0.1.2');
+chrome('cancho-tools','Real output · 14 Dec 2026 · cancho-tools 97d71a1, built with cancho 0.1.2');
 // what the run said
 must(RUN.versions[0].startsWith('cancho 0.1.2 '),'the version');
 const sheets=RUN.steps.filter(s=>s.command.startsWith('paste')).map(s=>s.output.join('\t').split('\t').map(c=>c.split(' ')));
