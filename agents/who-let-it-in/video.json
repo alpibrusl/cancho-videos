@@ -1,0 +1,17 @@
+{
+ "name": "cancho vcs",
+ "tags": ["cancho", "cancho vcs", "AI agents", "AI coding agents", "version control", "code review", "git blame", "signed approvals", "AI security"],
+ "human": {
+  "title": "Who let this AI agent's code in?",
+  "description": "You ask an AI agent for ten per cent off everything. It changes the price, and the refunds too: 90 days in place of 30. Nobody asked for that.\n\nThe shop keeps its program in cancho vcs, the version control that comes with cancho. The program that runs the agent records its work with a grant: the price, and no other file. With the refunds in it, the record is refused, and the answer names the file. With the price alone, it is recorded, together with what was asked.\n\nThen the agent tries to put it in the shop, and is refused: there, main moves only with a yes signed with the owner's key. The agent signs a yes of its own, and that does not count. The owner reads the one line that would change, and signs. Months later, the line says who wrote it and what was asked for, and the proposal says whose key let it in.\n\nGit does much of this with a server beside it: GitHub and others have protected branches, required reviews and rules for who owns which file, and git blame says which commit a line comes from. Here the rules and the signatures are in the repository itself, and it all runs on your own computer.\n\nWhat it rests on: the grant is given by the program that runs the agent, not by the agent. And whoever can write in the shop's .cancho/vcs folder, or has the owner's key, can change the rules, so keep both away from the agent. In this demo both folders are on one computer, with one user, to show the commands.\n\nNo model runs here: we type what the agent would do. Recorded with cancho 0.1.2."
+ },
+ "terminal": {
+  "title": "An agent's change, from request to a signed yes: the real commands",
+  "description": "Every command behind \"Who let this AI agent's code in?\", in real time: a grant for one file, a push that is refused, a yes that does not count, the owner's signature, and the question months later: who wrote this line, why, and who let it in.\n\nRecorded on macOS, 14 December 2026.",
+  "h1": "Who let this in?<br>The proof",
+  "p": "Every command, with cancho vcs",
+  "tag": "Terminal recording · real time · 14 Dec 2026",
+  "zoom": [["path-not-granted", 4], ["proposal-required", 4], ["proposal-not-accepted", 4], ["agent <agent@shop.example>", 4]],
+  "picture": 140
+ }
+}
