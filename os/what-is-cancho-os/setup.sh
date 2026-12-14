@@ -5,6 +5,7 @@
 # Needs cancho 0.1.2, git, qemu-system-aarch64, mtools and ssh.
 set -eu
 SRC=${SRC:-${TMPDIR:-/tmp}/cancho-os-video}; PORT=${PORT:-5622}
+GRANTS=${GRANTS:-read:WORK write:WORK}; FOLDERS=${FOLDERS:-WORK PRIVATE}     # what the agent's key is lent, and what goes on the card
 get() {
   [ -d "$SRC/$1" ] || git clone -q "https://github.com/alpibrusl/$1" "$SRC/$1"
   git -C "$SRC/$1" checkout -q "$2"
@@ -23,8 +24,8 @@ start)
   # the card: a FAT disk with two folders, the keys that may come in, and the lines the kernel runs when it starts
   head -c 67108864 /dev/zero > card.img; mformat -i card.img -F ::
   printf 'net up\nnet ssh on\n' > BOOT.TXT
-  { echo "owner $(cut -d' ' -f1,2 owner.pub)"; echo "agent $(cut -d' ' -f1,2 agent.pub) read:WORK write:WORK the helper"; } > KEYS.TXT
-  mcopy -i card.img BOOT.TXT KEYS.TXT ::; mcopy -s -i card.img WORK PRIVATE ::
+  { echo "owner $(cut -d' ' -f1,2 owner.pub)"; echo "agent $(cut -d' ' -f1,2 agent.pub) $GRANTS the helper"; } > KEYS.TXT
+  mcopy -i card.img BOOT.TXT KEYS.TXT ::; for f in $FOLDERS; do mcopy -s -i card.img "$f" ::; done
   for k in owner agent; do
     printf 'Host %s\n HostName 127.0.0.1\n Port %s\n User cancho\n IdentityFile %s/%s\n' $k "$PORT" "$PWD" $k
     printf ' IdentitiesOnly yes\n IdentityAgent none\n BatchMode yes\n StrictHostKeyChecking no\n UserKnownHostsFile /dev/null\n LogLevel ERROR\n ConnectTimeout 20\n'

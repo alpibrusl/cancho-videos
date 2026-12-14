@@ -20,7 +20,7 @@ Each `demo.sh` is a plain shell script that shows a command, runs it and prints 
 | `human.html` | the animated video. The code and output it shows come from the files above, and it does not render if they say something else |
 | `video.json` | titles, descriptions, and the cards of the terminal video |
 
-Two videos in `os` need no board, because the system runs in QEMU, an emulator: `what-is-cancho-os`, whose `setup.sh` builds cancho-os from source and starts it, and `one-yes`. The other four ran on real boards. Apart from `what-is-cancho-os`, the scripts are in [cancho-os](https://github.com/alpibrusl/cancho-os):
+Three videos in `os` need no board, because the system runs in QEMU, an emulator: `what-is-cancho-os`, whose `setup.sh` builds cancho-os from source and starts it, `note-in-a-container`, which uses the same `setup.sh`, and `one-yes`. The other four ran on real boards. The scripts of these five are in [cancho-os](https://github.com/alpibrusl/cancho-os):
 
 - `hostile-note`: `demo1.sh`, on a Raspberry Pi 4
 - `who-said-yes`: `demo-c.sh`, on a Raspberry Pi 4 and a Pi 5
