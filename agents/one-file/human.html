@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>20 AI agents edited one file. 19 edits vanished.</title><link rel="stylesheet" href="../../kit/kit.css"><style>
+.cell{width:330px;height:138px;border-radius:22px;border:4px solid var(--line);background:#fff;padding:14px 26px}.cell small{display:block;font:600 30px JBMono;color:var(--muted)}.cell b{display:block;font-size:50px;letter-spacing:-.03em;margin-top:2px;color:#a9a493;font-weight:600}
+.cell.in{border-color:var(--good);background:var(--good-soft)}.cell.in b{color:var(--good);font-weight:800}.cell.lost{border-color:var(--bad);background:var(--bad-soft)}.cell.lost b{color:var(--bad)}
+.box{border-radius:24px;border:4px solid var(--line);background:#fff;padding:26px 36px;font-size:48px;font-weight:700;letter-spacing:-.02em}
+.box small{display:block;font:600 38px/1.35 Jakarta;color:var(--muted);margin-top:10px;letter-spacing:-.02em}
+.box.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}.box.good{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.sheet{padding:28px 40px;height:330px}.sheet h3{font-size:42px;letter-spacing:-.02em;margin-bottom:16px;color:var(--fg)}.sheet p{display:flex;gap:40px;font-size:52px;line-height:1.6;color:#a9a493;font-weight:600}.sheet p i{font:600 44px/1.9 JBMono;color:var(--muted)}.sheet p.in{color:var(--good);font-weight:800}.sheet p.lost{color:var(--bad);font-weight:800}
+</style></head><body>
+<script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
+chrome('cancho-tools','Real output · 14 Dec 2026 · cancho-tools 3ed04de, built with cancho 0.1.2');
+// what the run said
+must(RUN.versions[0].startsWith('cancho 0.1.2 '),'the version');
+const sheets=RUN.steps.filter(s=>s.command.startsWith('paste')).map(s=>s.output.join('\t').split('\t').map(c=>c.split(' ')));
+const [empty,usual,careful]=sheets; must(sheets.length===3&&sheets.every(s=>s.length===20),'three sheets of 20 shifts');
+must(empty.every(c=>c[1]==='free'),'an empty sheet'); must(usual.filter(c=>c[1]!=='free').join()==='20,Tess','one name is left'); must(careful.every(c=>c[1]!=='free')&&new Set(careful.map(c=>c[1])).size===20,'twenty names');
+must(STEP('grep -c done').output[0]==='20','all twenty said done'); must(STEP('ls refused').output[0]==='19','nineteen had to read again');
+must(STEP('/error/hint refused.07').output[0]==='"re-read the file, then decide"','what it is told to do'); const late=STEP('< uma.txt > answer.txt'); must(late.exit===5&&STEP('/error/rule answer').output[0].includes('hash-mismatch')&&STEP('grep ^07').output[0]==='07 Gus','the late one is refused, and finds Gus');
+const N=careful.map(c=>c[1]);
+const box=(s,x,y,w,html,cls,t,u)=>{const e=add(`<div class="abs box ${cls||''}" style="left:${x}px;top:${y}px;width:${w}px">${html}</div>`,s);show(e,t,u||0);return e};
+// the sheet as 20 cells; names: [[moment, name or free, class], ...] for each
+const grid=(s,t,of)=>empty.map(([n],i)=>{const e=add(`<div class="abs cell" style="left:${100+i%5*347.5}px;top:${232+(i/5|0)*156}px"><small>${n}</small><b></b></div>`,s);show(e,t+i*.02,0,.3,0);const p=of(i);
+  tracks.push({el:e.querySelector('b'),text:[[-1,'free'],...p.map(([a,v])=>[a,v])]});p.forEach(([a,,c],k)=>c&&on(e,c,a,p[k+1]?.[0]));return e});
+let s;
+// hook
+s=scene(-1,10); step(s,'','One file, 20 AI agents');
+grid(s,-.9,i=>[[.6+i*.13,N[i],'in'],[5.2,i===19?'Tess':'free',i===19?'in':'lost']]);
+cap(0,4.9,'20 AI agents sign up 20 people. Every agent says: done.'); cap(5.1,9.8,'This is what the file says.');
+card('cancho-tools','Twenty agents,<br>one file','Where did the names go?',10,14.2);
+// the fair
+s=scene(14.2,26); step(s,'','A village fair needs 20 people'); grid(s,14.6,i=>i===6?[[21.6,'Gus','in']]:[]);
+cap(14.4,20,'One person for each shift, on one sign-up sheet.'); cap(20.2,25.8,'Each person has an agent. The agent of Gus takes shift 07.');
+// what an agent does
+s=scene(26,39); step(s,'','What an agent does');
+[['1','It reads','the whole sheet'],['2','It thinks','a second, or a minute'],['3','It writes','the whole sheet back']].forEach(([n,a,b],i)=>box(s,100+i*585,300,550,`${a}<small>${b}</small>`,'',26.6+i*2));
+const gap=box(s,685,560,1135,'In between, others do the same','bad',33.4);
+cap(26.2,32.8,'It reads the sheet, thinks, and writes the sheet back.'); cap(33,38.8,'All twenty do it at the same time.');
+// two of them, slowly
+s=scene(39,64); step(s,'','Two of them, slowly');
+const sheet=(x,y,w,title,rows,t)=>{const e=add(`<div class="abs box sheet" style="left:${x}px;top:${y}px;width:${w}px"><h3>${title}</h3>${rows.map(([n])=>`<p><i>${n}</i><span></span></p>`).join('')}</div>`,s);show(e,t,0);
+  rows.forEach(([,p],i)=>{const r=e.querySelectorAll('p')[i];tracks.push({el:r.lastChild,text:[[-1,'free'],...p.map(([a,v])=>[a,v])]});p.forEach(([a,,c],k)=>c&&on(r,c,a,p[k+1]?.[0]))});return e};
+sheet(100,232,540,'Ada’s agent has',[['01',[[46,'Ada','in']]],['02',[]]],42); sheet(1280,232,540,'Bo’s agent has',[['01',[]],['02',[[46,'Bo','in']]]],42);
+sheet(690,232,540,'The file',[['01',[[49.6,'Ada','in'],[54.6,'free','lost']]],['02',[[54.6,'Bo','in']]]],39.4);
+box(s,100,620,540,'writes: done','good',49.2); box(s,1280,620,540,'writes: done','good',54.2); box(s,690,620,540,'Ada is gone','bad',56);
+cap(39.2,45.2,'Both read the same empty sheet.'); cap(45.4,49,'Each adds a name to its own copy.'); cap(49.2,53.8,'Ada’s agent writes first. Her name is in.'); cap(54,58.8,'Then Bo’s agent writes its copy. It has no Ada.'); cap(59,63.8,'No error. No warning. Both say: done.');
+// the result
+s=scene(64,74.4); step(s,'','Twenty said “done”'); grid(s,64.2,i=>[[65,i===19?'Tess':'free',i===19?'in':'lost']]);
+cap(64.2,69,'With twenty, only the last one is left.'); cap(69.2,74.2,'Nineteen people think they have a shift.');
+// the rule
+s=scene(74.4,95); step(s,'','Say what you read, or no writing');
+box(s,100,240,1720,'“Write this. The sheet I read had this fingerprint.”<small>a hash: if one letter of the file changes, the fingerprint changes</small>','',75);
+box(s,100,490,840,'still the same sheet?<small>it is written, in one piece</small>','good',81.6); box(s,980,490,840,'changed since?<small>nothing is written, and it is told:<br>re-read the file, then decide</small>','bad',85.6);
+cap(74.6,81,'Now the same agents use write, one of cancho-tools.'); cap(81.2,85.2,'It writes only if the file is still the one you read.'); cap(85.4,90,'If not, the agent hears about it.'); cap(90.2,94.8,'It reads again, adds its name, and tries again.');
+// again
+s=scene(95,109); step(s,'','The same twenty, again'); grid(s,95.2,i=>[[96.2+i*.2,N[i],'in']]);
+cap(95.2,101.4,'All at once again. This time, every name is there.'); cap(101.6,108.8,'19 of the 20 were refused once, and had to read again.');
+// the late one
+s=scene(109,128.4); step(s,'','And one that comes late');
+box(s,100,240,840,'Uma’s agent<small>read the sheet this morning,<br>when it was empty</small>','',109.6); box(s,100,530,840,'writes: shift 07, Uma<small>refused: the sheet has changed</small>','bad',114.6);
+box(s,980,240,840,'it looks again<small>07 &nbsp;Gus</small>','',119.4); box(s,980,530,840,'“Uma, 07 is taken.<br>Another shift?”','good',123.4);
+cap(109.2,114.2,'One more agent, with the empty sheet of this morning.'); cap(114.4,119,'Its old copy would wipe out all twenty names.'); cap(119.2,123,'Refused. So it looks, and sees that Gus was first.'); cap(123.2,128.2,'Now it can ask, and Gus keeps his shift.');
+// the limit
+s=scene(128.4,137.4); step(s,'','One rule for everybody'); box(s,100,330,1720,'Nobody writes without saying what they read<small>an agent that writes the old way still writes over the others</small>','good',128.8);
+cap(128.6,137.2,'It works when every agent on the file does it.');
+ending('Better refused<br>than lost.',137.4); capsOff([[10,14.2],[137.4]]); DURATION=146.4; ready();
+</script></body></html>
