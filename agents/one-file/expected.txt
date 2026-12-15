@@ -1,0 +1,86 @@
+# The code: github.com/alpibrusl/cancho-videos, agents/one-file/demo.sh
+# The village fair needs 20 people, one for each shift. The sign-up sheet
+$ paste -d "\t" - - - - < sheet.txt
+01 free	02 free	03 free	04 free
+05 free	06 free	07 free	08 free
+09 free	10 free	11 free	12 free
+13 free	14 free	15 free	16 free
+17 free	18 free	19 free	20 free
+
+# Each of them has an AI agent. This is what an agent does
+$ cat usual.sh
+# usual.sh SHIFT NAME: an agent puts NAME on the sheet
+cp sheet.txt read.$1                              # it reads the sheet
+sleep "$((1 + ${1%?})).${1#?}"                    # it thinks, 1 to 3 seconds
+sed "s/^$1 free/$1 $2/" read.$1 > new.$1          # it makes its change
+cp new.$1 sheet.txt && echo "$2: done"            # it writes the sheet back
+
+# All twenty start at the same time
+$ while read shift name; do sh usual.sh $shift $name & done < people.txt > done.txt; wait
+
+$ grep -c done done.txt
+20
+
+# Twenty agents say: done. The sheet
+$ paste -d "\t" - - - - < sheet.txt
+01 free	02 free	03 free	04 free
+05 free	06 free	07 free	08 free
+09 free	10 free	11 free	12 free
+13 free	14 free	15 free	16 free
+17 free	18 free	19 free	20 Tess
+
+# One name. Each agent wrote back the whole sheet as it was when it read it,
+# without the names that came in since. And nobody was told
+
+# AGAIN, with write, one of cancho-tools: say what you read, or no writing
+$ cp empty.txt sheet.txt
+
+$ cat careful.sh
+# careful.sh SHIFT NAME: the same agent, and it says which sheet it read
+look() { cp sheet.txt read.$1; env hash --root . --format text read.$1 > hash.$1; }
+look $1                                           # it reads the sheet
+sleep "$((1 + ${1%?})).${1#?}"                    # it thinks, 1 to 3 seconds
+until sed "s/^$1 free/$1 $2/" read.$1 > new.$1    # it makes its change
+  write --root . --if-sha256 $(cut -c 1-64 hash.$1) --stdin sheet.txt < new.$1 > said.$1
+do cp said.$1 refused.$1; look $1; done           # refused: it reads again
+echo "$2: done"
+
+# A hash is the fingerprint of a file: another sheet, another hash
+$ while read shift name; do sh careful.sh $shift $name & done < people.txt > done.txt; wait
+
+$ paste -d "\t" - - - - < sheet.txt
+01 Ada	02 Bo	03 Cleo	04 Dan
+05 Eve	06 Finn	07 Gus	08 Hana
+09 Ivo	10 Jun	11 Kai	12 Lola
+13 Max	14 Nia	15 Otto	16 Pia
+17 Quin	18 Rosa	19 Sam	20 Tess
+
+# Twenty names. Who had to read again?
+$ ls refused.* | wc -l | tr -d " "
+19
+
+# All but the first. What the agent of Gus was told
+$ jsonq --root . --format text -p /error/message refused.07
+"the file does not hold the content --if-sha256 named"
+
+$ jsonq --root . --format text -p /error/hint refused.07
+"re-read the file, then decide"
+
+
+# One more agent. It read the sheet this morning, and it wants shift 07 for Uma
+$ env hash --root . --format text empty.txt | cut -c 1-64 > morning.txt
+
+$ sed "s/^07 free/07 Uma/" empty.txt > uma.txt
+
+$ write --root . --if-sha256 $(cat morning.txt) --stdin sheet.txt < uma.txt > answer.txt
+exit 5
+
+$ jsonq --root . --format text -p /error/rule answer.txt
+"precondition.hash-mismatch"
+
+# The usual way, that would be the end of twenty names. Now it looks again
+$ grep ^07 sheet.txt
+07 Gus
+
+# Taken. It can ask Uma for another day, and Gus keeps his shift
+

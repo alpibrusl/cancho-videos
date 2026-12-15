@@ -28,6 +28,7 @@ Three videos in `os` need no board, because the system runs in QEMU, an emulator
 - `one-yes`: `demo-yes.sh`, in QEMU
 
 `data/who-did-it` and `data/lend-it` build cancho-db from source and run it beside PostgreSQL in Docker, on ports 5470 to 5473 of your computer.
+`agents/one-file` builds three of cancho-tools from source.
 
 ## Make one
 

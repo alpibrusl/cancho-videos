@@ -47,7 +47,7 @@ Each entry is two videos of the same commands: a short one for people, and the t
 
 | # | Video | Kind | Beside | State |
 |---|---|---|---|---|
-| 1 | Tools made for agents | intro | the usual shell tools | planned |
+| 1 | [Twenty agents, one file](agents/one-file) Every agent says "done", and the file has one name | story, side by side | `cp` and `sed` | made |
 | 2 | Give your agent safer file tools | quick start | | planned |
 | 3 | An agent writes a cancho program | story | | planned |
 | 4 | A token that says what its holder may do | how to | API keys | planned |
