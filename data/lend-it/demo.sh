@@ -3,7 +3,7 @@
 # No model runs here: we type what each agent would do.
 # Needs cancho 0.1.2, git, Docker, psql and Python 3. Uses ports 5470 and 5471 on this computer.
 cd "$(dirname "$0")"; SETUP=$PWD/setup.sh; . ../../kit/demo.sh
-export REV=dc07aa79c3b93287c415358257aacf65046ee3d4
+export REV=fa8b8b84abbc8b80ef8d08c2d132c569f38c2771
 SRC=${SRC:-${TMPDIR:-/tmp}/cancho-db-video-$(echo $REV | cut -c1-7)}; export SRC
 sh ../who-did-it/setup.sh build > "$OUT/build.txt" 2>&1 || { tail -n 20 "$OUT/build.txt"; echo "demo: cancho-db did not build" >&2; exit 1; }
 PATH=$SRC/bin:$PATH; export PATH
