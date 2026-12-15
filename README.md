@@ -27,7 +27,7 @@ Three videos in `os` need no board, because the system runs in QEMU, an emulator
 - `two-boards` and `bad-kernel`, two parts of one recording: `demo-a.sh`, on a Raspberry Pi 4 and a Pi 5
 - `one-yes`: `demo-yes.sh`, in QEMU
 
-`data/who-did-it` builds cancho-db from source and runs it beside PostgreSQL in Docker, on ports 5470 to 5473 of your computer.
+`data/who-did-it` and `data/lend-it` build cancho-db from source and run it beside PostgreSQL in Docker, on ports 5470 to 5473 of your computer.
 
 ## Make one
 
@@ -39,6 +39,8 @@ kit/youtube.sh upload language/quick-start   # private, the terminal video first
 ```
 
 Rendering needs Python with `playwright` (and its chromium), `ffmpeg` and `asciinema`. `render.py <video> --stills 5,18 <dir>` is a quick look.
+
+The terminal video is the recording as it was. `COLS=84 kit/record.sh <video>` records fewer columns, so its letters are larger, and `"zoom": [["a text", 4]]` under `terminal` in `video.json` brings the line with that text close for 4 seconds when it appears.
 
 The style for people: a hook (6 s), the title card, the story, the proof, one takeaway, and the closing card with the terminal video on its right (the YouTube end-screen element goes there: left 56%, top 35%, width 40%). Captions stay in the bottom strip, under 15 words. Green is allowed, red is refused. The top right says what the picture is: which versions, which machine, which date.
 

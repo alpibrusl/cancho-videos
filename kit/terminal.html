@@ -1,11 +1,20 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css"><style>
 body{background:#12151a;color:#d6dde8}#mark{left:60px;top:22px}#mark img{width:42px}#tag{right:60px;top:26px;color:#9aa5b4}
-#tty{position:absolute;left:60px;top:92px;width:1800px;font:500 30px/40px JBMono;letter-spacing:0;white-space:pre;font-variant-ligatures:none}
+#win{position:absolute;left:0;top:84px;width:1920px;height:996px;overflow:hidden}#tty{position:absolute;left:60px;top:8px;transform-origin:0 0;width:1800px;font:500 30px/40px JBMono;letter-spacing:0;white-space:pre;font-variant-ligatures:none}
 .c1{font-weight:700;color:#fff}.c2{color:#9fb0c6}.c34{color:#6ea3ee}.c31{color:#ff8a82}.c32{color:#4fd1a5}.c33{color:#f1c577}.cur{background:#d6dde8;color:#12151a}
-</style></head><body><pre id="tty"></pre><script src="kit.js"></script><script src="parts.js"></script><script src="cast.js"></script><script>
-// render.py sets SPEC ({name,h1,p,tag,end,url,from,to}) and CAST before calling begin()
+</style></head><body><div id="win"><pre id="tty"></pre></div><script src="kit.js"></script><script src="parts.js"></script><script src="cast.js"></script><script>
+// render.py sets SPEC ({name,h1,p,tag,end,url,from,to,zoom}) and CAST before calling begin()
+// zoom: [[text, seconds], ...], in the order they come: when the text appears, its line is brought close for so long
+const plainText=h=>h.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&amp;/g,'&').split('\n');
+function closeups(fr,zoom,O,line,rows){ const S=1.5, has=(i,x)=>plainText(fr[i][1]).filter(l=>l.includes(x)).length; let i=1; const at=[[-1,1,0]];
+  for(const [x,d] of zoom){ while(i<fr.length&&!(has(i,x)>has(i-1,x)))i++; if(i>=fr.length)throw Error('no line to bring close: '+x);
+    let j=i; while(j+1<fr.length&&fr[j+1][0]-fr[i][0]<.15)j++;
+    const row=plainText(fr[j][1]).findLastIndex(l=>l.includes(x)), y=Math.max(Math.min(0,988-S*line*rows),Math.min(0,500-S*line*(row+.5))), t=fr[i][0]+O+.25;
+    if(t<at.at(-1)[0])throw Error('two close-ups at once: '+x);
+    at.push([t,1,0],[t+.6,S,y],[t+d,S,y],[t+d+.6,1,0]); i++ }
+  anim('#tty','s',at.map(a=>[a[0],a[1]])); anim('#tty','y',at.map(a=>[a[0],a[2]])) }
 function begin(SPEC,CAST){ const O=3.5, from=SPEC.from||0, to=SPEC.to||CAST.events.at(-1)[0];
   chrome(SPEC.name,SPEC.tag); $('#cap').remove();
-  const fr=screens(CAST,from,to); card(SPEC.name,SPEC.h1,SPEC.p,-1,O); const T=O+to-from; card(SPEC.name,"Run it yourself",`${SPEC.run||"sh demo.sh"}<br><br>${SPEC.code||"github.com/alpibrusl/cancho-videos<br>"+SPEC.where}`,T,0,true); DURATION=T+6.5;
+  const px=3000/CAST.width, line=px*4/3, rows=Math.floor(988/line); $('#tty').style.fontSize=px+'px'; $('#tty').style.lineHeight=line+'px'; const fr=screens(CAST,from,to,rows); closeups(fr,SPEC.zoom||[],O,line,rows); card(SPEC.name,SPEC.h1,SPEC.p,-1,O); const T=O+to-from; card(SPEC.name,"Run it yourself",`${SPEC.run||"sh demo.sh"}<br><br>${SPEC.code||"github.com/alpibrusl/cancho-videos<br>"+SPEC.where}`,T,0,true); DURATION=T+6.5;
   let shown=-1; const base=seek; seek=t=>{ base(t); let i=shown>=0&&fr[shown][0]+O<=t?shown:0; while(i+1<fr.length&&fr[i+1][0]+O<=t)i++; if(i!==shown){$('#tty').innerHTML=fr[i][0]+O<=t?fr[i][1]:'';shown=i} }; return DURATION }
 </script></body></html>

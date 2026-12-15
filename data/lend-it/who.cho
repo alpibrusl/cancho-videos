@@ -1,0 +1,153 @@
+edition 9;
+
+import std.buffer;
+import std.io;
+import cdb.build;
+import cdb.commit;
+
+// who LOG NAME.id...: who made each change in a log, and what it changed.
+// A commit names the token it was made under, by its id. NAME.id is what `keys mint` said when it made NAME's token: the id is its last 64 characters.
+// It only reads the log. Whether the log is to be believed is verify.py's work.
+
+fn load[&h, &f, &p](heap: &!h Heap, fs: &f Fs(""), path: &p [byte], into: buffer.Buffer) -> [heap, fs_read(""), file_read] buffer.Buffer {
+    var out = into;
+    match open_read(fs, path) {
+        Opened::Failed(e) => {
+        }
+        Opened::Ok(opened) => {
+            var file = opened;
+            region r {
+                let chunk = alloc_slice[r](4096, byte_of(0));
+                borrow mut file as &!handle in {
+                    var going = true;
+                    while going {
+                        match file_read(handle, chunk) {
+                            Read::Got(n) => {
+                                out = buffer.append(heap, out, chunk[0..n]);
+                            }
+                            Read::End => {
+                                going = false;
+                            }
+                            Read::Failed(e) => {
+                                going = false;
+                            }
+                        }
+                    }
+                }
+            }
+            file_close(file);
+        }
+    }
+    return out;
+}
+
+fn digit(c: int) -> [] int {
+    if c >= 'a' && c <= 'f' {
+        return c - 'a' + 10;
+    }
+    return c - '0';
+}
+
+// Whether `said`, what `keys mint` printed, ends with the id `token`.
+fn is_of[&s, &t](said: &s [byte], token: &t [byte]) -> [] bool {
+    if len(said) < 65 {
+        return false;
+    }
+    let at = len(said) - 65;
+    var i = 0;
+    var same = true;
+    while i < 32 {
+        if digit(int_of(said[at + 2 * i])) * 16 + digit(int_of(said[at + 2 * i + 1])) != int_of(token[i]) {
+            same = false;
+        }
+        i = i + 1;
+    }
+    return same;
+}
+
+fn main(world: World) -> [] int {
+    let Split { io, ffi, fs, heap, args, net, clock, signals, exec, tty } = split(world);
+    release(ffi);
+    release(net);
+    release(clock);
+    release(signals);
+    release(exec);
+    release(tty);
+    borrow mut heap as &!h in {
+        var log = buffer.empty(h, 65536);
+        borrow args as &a in {
+            borrow fs as &f in {
+                if arg_count(a) > 1 {
+                    log = load(h, f, arg(a, 1), log);
+                }
+                borrow log as &l in {
+                    borrow mut io as &!i in {
+                        let data = buffer.bytes(l);
+                        var at = 40;
+                        var number = 0;
+                        while at + 4 < len(data) {
+                            let size = commit.be(data, at, 4);
+                            let one = data[at + 4..at + 4 + size];
+                            at = at + 4 + size + 64;
+                            number = number + 1;
+                            region r {
+                                let f_at = alloc_slice[r](commit.out_len(), 0);
+                                if commit.decode(one, f_at) == commit.ok() {
+                                    io.write_all(i, "change ");
+                                    let digits = "0123456789";
+                                    if number > 9 {
+                                        io.write_all(i, digits[number / 10 % 10..number / 10 % 10 + 1]);
+                                    }
+                                    io.write_all(i, digits[number % 10..number % 10 + 1]);
+                                    io.write_all(i, "  by ");
+                                    let token = one[f_at[commit.f_token_at()]..f_at[commit.f_token_at()] + 32];
+                                    var known = false;
+                                    var k = 2;
+                                    while k < arg_count(a) && !known {
+                                        var said = buffer.empty(h, 128);
+                                        said = load(h, f, arg(a, k), said);
+                                        borrow said as &s in {
+                                            known = is_of(buffer.bytes(s), token);
+                                        }
+                                        buffer.drop(h, said);
+                                        if known && len(arg(a, k)) > 3 {
+                                            // its file's name, without ".id"
+                                            io.write_all(i, arg(a, k)[0..len(arg(a, k)) - 3]);
+                                        }
+                                        k = k + 1;
+                                    }
+                                    if !known {
+                                        io.write_all(i, "a token nobody here knows");
+                                    }
+                                    // what it changed: its effects of kind 1 (write) and 2 (a definition); each is a kind, a length of two bytes and a name
+                                    var e = f_at[commit.f_effects_at()];
+                                    var n = 0;
+                                    while n < f_at[commit.f_effects_n()] {
+                                        let kind = int_of(one[e]);
+                                        let wide = commit.be(one, e + 1, 2);
+                                        if kind == 1 {
+                                            io.write_all(i, "  wrote ");
+                                            io.write_all(i, one[e + 3..e + 3 + wide]);
+                                        } else if kind == 2 {
+                                            io.write_all(i, "  made ");
+                                            io.write_all(i, one[e + 3..e + 3 + wide]);
+                                        }
+                                        e = e + 3 + wide;
+                                        n = n + 1;
+                                    }
+                                    io.write_all(i, "\n");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        buffer.drop(h, log);
+    }
+    release(args);
+    release(fs);
+    release(io);
+    release(heap);
+    return 0;
+}

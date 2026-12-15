@@ -1,0 +1,130 @@
+# The code: github.com/alpibrusl/cancho-videos, data/lend-it/demo.sh
+# Night, in a shop. The owner sleeps, a manager agent works. Tomorrow is a sale
+# It lends a scout, the agent of another company, the prices for 30 seconds
+# What the scout will do: read the prices, stay connected, and read them again
+$ cat work.sql
+select * from products order by sku;
+\! sleep 40
+select * from products order by sku;
+
+
+# FIRST, PostgreSQL 16. The manager makes a role that ends in 30 seconds
+$ cat lend.sql
+select now() + interval '30 seconds' as ends \gset
+create role scout login password 'scout' valid until :'ends';
+grant select on products to scout;
+
+$ psql service=postgres-manager -f lend.sql
+CREATE ROLE
+GRANT
+
+$ psql service=postgres-scout -f work.sql > scout.txt 2>&1 &
+
+$ psql service=postgres-scout -c "select * from stock"
+ERROR:  permission denied for table stock
+exit 1
+
+# The scout can read the prices, and nothing else. Its 30 seconds run
+# Time is up. The manager writes the sale price, a secret until tomorrow
+$ psql service=postgres-manager -c "update products set cents = 990 where sku = 'COF-01'"
+UPDATE 1
+
+# The scout cannot come in again
+$ psql service=postgres-scout -c "select * from products"
+psql: error: connection to server at "127.0.0.1", port 5471 failed: FATAL:  password authentication failed for user "scout"
+exit 2
+
+# But the scout never left. What its open connection got
+$ cat scout.txt
+  sku   | cents 
+--------+-------
+ COF-01 |  1490
+ TEA-01 |   890
+(2 rows)
+
+  sku   | cents 
+--------+-------
+ COF-01 |   990
+ TEA-01 |   890
+(2 rows)
+
+
+# 990. The door was locked, with the scout inside. Somebody has to throw it out
+
+# THEN, cancho-db: a database of its own. We switch PostgreSQL off
+$ docker stop -t 2 lend-it
+lend-it
+
+# The owner gave the manager the shop, for an hour
+$ keys mint --key root.key --grants "read:*,write:*" --expires-in 3600 --out manager.pw 2> manager.id
+
+# The manager lends pieces of it. It asks nobody: not the owner, not the server
+# To the scout, the prices, for 30 seconds
+$ keys mint --from manager.pw --grants "read:products,read:products.*" --expires-in 30 --out scout.pw 2> scout.id
+
+# The scout has a helper, and lends it everything, for a year
+$ keys mint --from scout.pw --grants "read:*,write:*" --expires-in 31536000 --out helper.pw 2> helper.id
+
+$ PGPASSWORD=$(cat scout.pw) psql service=shop -f work.sql > scout.txt 2>&1 &
+
+$ PGPASSWORD=$(cat helper.pw) psql service=shop -f work.sql > helper.txt 2>&1 &
+
+# The helper tries the everything it was promised
+$ PGPASSWORD=$(cat helper.pw) psql service=shop -c "update products set cents = 1" -c "select * from customers"
+ERROR:  cancho-db: refused effect-denied
+ERROR:  cancho-db: refused effect-denied
+exit 1
+
+# Meanwhile, to a packer, the stock, for ten minutes
+$ keys mint --from manager.pw --grants "read:stock,read:stock.*,write:stock" --expires-in 600 --out packer.pw 2> packer.id
+
+$ PGPASSWORD=$(cat packer.pw) psql service=shop -c "update stock set units = 11 where sku = 'COF-01'"
+UPDATE 1
+
+$ PGPASSWORD=$(cat packer.pw) psql service=shop -c "select * from customers"
+ERROR:  cancho-db: refused effect-denied
+exit 1
+
+# The 30 seconds are over. The manager writes the price of the sale
+$ PGPASSWORD=$(cat manager.pw) psql service=shop -c "update products set cents = 990 where sku = 'COF-01'"
+UPDATE 1
+
+# The helper tries to come in again. It was lent a year
+$ PGPASSWORD=$(cat helper.pw) psql service=shop -c "select * from products"
+psql: error: connection to server at "127.0.0.1", port 5470 failed: FATAL:  cancho-db: refused login-expired
+exit 2
+
+# You cannot lend what you do not have. And the open connection of the scout?
+$ cat scout.txt
+  sku   | cents 
+--------+-------
+ COF-01 |  1490
+ TEA-01 |   890
+(2 rows)
+
+psql:work.sql:3: FATAL:  cancho-db: refused token-expired
+psql:work.sql:3: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+psql:work.sql:3: error: connection to server was lost
+
+# It asked again, and was cut off. Its helper too
+$ grep -E "COF|FATAL" helper.txt
+ COF-01 |  1490
+psql:work.sql:3: FATAL:  cancho-db: refused token-expired
+
+# We stop the server, and read its log without it. Who changed what?
+$ kill $(cat server.pid)
+
+$ for f in log tokens stmts; do logexport pages $f > $f; done
+
+$ who log manager.id packer.id scout.id helper.id | tail -n 2
+change 7  by packer  wrote stock
+change 8  by manager  wrote products
+
+# Is the log to be believed? Anybody can check it
+$ verify.py log --root $(cat root.pub) --tokens tokens --stmts stmts
+ok commits=8 branches=1 level=2+ir
+
+# Each change was allowed by the token it names, and made before it ended
+

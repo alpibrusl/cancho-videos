@@ -1,0 +1,17 @@
+{
+ "name": "cancho-db",
+ "tags": ["cancho-db", "cancho", "AI agents", "temporary credentials", "least privilege", "AI security", "PostgreSQL", "database", "multi-agent"],
+ "human": {
+  "title": "The AI agent's access ended. It kept reading.",
+  "description": "Night, in a shop. A manager agent runs it while the owner sleeps. It lends a piece of its access to a packer, and 30 seconds of the prices to a scout, the agent of another company. Then it writes tomorrow's sale price, which is still a secret.\n\nOn PostgreSQL the scout gets a role with an end. When the time is up it cannot log in again, but the connection it already has stays open, and it reads the new price. PostgreSQL documents this: VALID UNTIL is an end for the password only. Somebody can end the session (pg_terminate_backend), and has to remember to.\n\ncancho-db is a database of its own, with its own server and storage: it speaks PostgreSQL's protocol, so psql works, but PostgreSQL is switched off before its turn. There, access is a token. Whoever holds one can lend less of it, for less time, without asking the owner or the server. The scout promises a helper of its own everything, for a year. The helper gets what the scout had: changing a price or reading the customers is refused. And after the 30 seconds, the next thing either of them asks is refused and its connection ends. Then we stop the server, read in its log who made each change, and check the log without it.\n\nWho enforces it: cancho-db's server. At the login it checks the token's signatures, from the owner's key down the whole chain of loans. Before each request, also on a connection already open, it checks that no loan of the chain has ended, and before each statement, that every loan of the chain allows it. The log records changes, not reads, and it names the token, not the person: whoever holds a token can use it.\n\nWhat was read in time stays read: no database takes that back. The time is the clock of the server. cancho-db is young: it runs part of PostgreSQL's SQL.\n\nNo model runs here: a script types what each agent would do, and everything runs on one computer. Recorded with cancho-db at commit fa8b8b8, cancho 0.1.2 and PostgreSQL 16."
+ },
+ "terminal": {
+  "title": "Lending AI agents access for 30 seconds, on PostgreSQL and cancho-db: the real commands",
+  "description": "Every command behind \"The AI agent's access ended. It kept reading.\", in real time: the same 30-second loan on PostgreSQL 16 and on cancho-db, what each open connection got after it, a helper that was promised a year, and the log checked with the server stopped.\n\nRecorded on macOS, 14 December 2026.",
+  "h1": "Lend it 30 seconds<br>The proof",
+  "p": "Every command, on PostgreSQL and on cancho-db",
+  "tag": "Terminal recording · real time · 14 Dec 2026",
+  "zoom": [["valid until :'ends'", 4], [" COF-01 |   990", 5], ["refused effect-denied", 3], ["FATAL:  cancho-db: refused token-expired", 4], ["by packer", 4], ["ok commits=", 4]],
+  "picture": 154
+ }
+}
