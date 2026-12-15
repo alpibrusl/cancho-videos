@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Who let this AI agent's code in?</title><link rel="stylesheet" href="../../kit/kit.css"><style>
+.box{border-radius:24px;border:4px solid var(--line);background:#fff;padding:26px 36px;font-size:48px;font-weight:700;letter-spacing:-.02em}
+.box small{display:block;font:600 38px/1.35 Jakarta;color:var(--muted);margin-top:10px;letter-spacing:-.02em}
+.box.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}.box.good{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.file h3{font:600 36px JBMono;color:var(--muted);margin-bottom:14px}.file p{font:600 44px/1.5 JBMono;letter-spacing:-.03em;color:var(--fg)}.file p.old{color:var(--muted);text-decoration:line-through}
+.file.bad p,.file.good p{color:inherit}.file.bad p.old,.file.good p.old{color:var(--muted)}
+.door{height:350px}.door b{display:block;font-size:40px;color:var(--muted);margin-bottom:12px}
+.row{display:flex;gap:40px;align-items:baseline}.row span{width:430px;flex:none;color:var(--muted);font-size:44px}
+</style></head><body>
+<script src="../../kit/kit.js"></script><script src="../../kit/parts.js"></script><script>
+chrome('cancho vcs','Real output · 14 Dec 2026 · cancho 0.1.2');
+// what the run said
+must(RUN.versions[0].startsWith('cancho 0.1.2 '),'the version');
+const all=c=>RUN.steps.filter(s=>s.command===c), first=c=>RUN.steps.filter(s=>s.command.includes(c));
+const d=STEP('diff -r').output.map(l=>l.slice(2).trim()); must(d.join('|')==='return cents;|return cents - cents / 10;|if days > 30 {|if days > 90 {','the two changes');
+must(all('sh ../record.sh > ../said.json')[0].exit===1&&STEP('.tag, .path').output.join()==='path-not-granted,src/refund.cho','the refunds are outside the grant');
+must(STEP('jq -c .touched').output[0]==='["src/price.cho"]','only the price is recorded');
+must(STEP('push ../shop main').exit===1,'the push to main is refused'); const tags=all('jq -r .refused.tag ../said.json').map(s=>s.output[0]); must(tags.join()==='proposal-required,proposal-not-accepted','why');
+const merges=first('proposal merge'); must(merges.length===2&&merges[0].exit===1&&merges[1].output[0]==='true','the agent’s yes does not merge, the owner’s does');
+must(RUN.steps.indexOf(STEP('--key agent'))<RUN.steps.indexOf(merges[0])&&RUN.steps.indexOf(merges[0])<RUN.steps.indexOf(STEP('--key owner'))&&RUN.steps.indexOf(STEP('--key owner'))<RUN.steps.indexOf(merges[1]),'in this order');
+const seen=STEP('diff main sale').output; must(seen.length===2&&seen[0].startsWith('-')&&seen[1].startsWith('+'),'one line changes');
+const B=STEP('vcs blame').output.map(x=>x.trim()); must(B[0]===d[1]&&B[1].startsWith('agent ')&&B[2]==='ten per cent off everything','who, and why'); must(STEP('keys list').output[0]==='owner','who let it in');
+must(RUN.files['record.sh']===undefined&&STEP('cat ../record.sh').output.join(' ').includes('--grant src/price.cho'),'the grant');
+const box=(s,x,y,w,html,cls,t,u)=>{const e=add(`<div class="abs box ${cls||''}" style="left:${x}px;top:${y}px;width:${w}px">${html}</div>`,s);show(e,t,u||0);return e};
+const file=(s,x,y,w,name,a,b,t,cls,tc)=>{const e=box(s,x,y,w,`<h3>${name}</h3><p class="old">${esc(a)}</p><p>${esc(b)}</p>`,'file',t);if(cls)on(e,cls,tc??t);return e};
+const price=(s,x,y,w,t,c,tc)=>file(s,x,y,w,'price.cho',d[0],d[1],t,c,tc), refund=(s,x,y,w,t,c,tc)=>file(s,x,y,w,'refund.cho',d[2],d[3],t,c,tc);
+const ask='“Ten per cent off everything.”'; let s;
+// hook
+s=scene(-1,10); box(s,100,190,1720,`${ask}<small>what you asked the agent</small>`,'',-.6); price(s,100,420,840,2.2,'good'); refund(s,980,420,840,4.2,'bad');
+cap(0,3.9,'You asked an AI agent for a discount.'); cap(4.1,9.8,'It also gave your customers 90 days to return things.');
+card('cancho vcs','Who let<br>this in?','Three doors for an agent’s code',10,14.2);
+// months later
+s=scene(14.2,28); step(s,'','Months later, somebody finds it');
+[['Who wrote this?',14.8],['What was asked for?',16.8],['Who let it in?',18.8]].forEach(([q,t],i)=>box(s,100,240+i*160,1720,q,'',t));
+cap(14.4,20.6,'Agents write a lot of code. Someone has to answer for it.'); cap(20.8,27.8,'So let’s follow one change, from the question to the shop.');
+// the copy
+s=scene(28,40); step(s,'','Two folders');
+box(s,100,260,840,'the shop<small>the program it runs, called main.<br>Only the owner’s key moves it</small>','',28.6); box(s,980,260,840,'the agent’s copy<small>it may try anything here</small>','',32.6);
+cap(28.2,32.2,'The shop’s program has one rule: the owner signs.'); cap(32.4,39.8,'The agent works on a copy, and sends its work from there.');
+// door 1
+s=scene(40,64); step(s,'1','What was it lent?'); box(s,100,220,1720,'the grant: price.cho<small>and no other file</small>','',40.6); price(s,100,440,840,43,'good',55); refund(s,980,440,840,43,'bad',49); anim(s.lastChild,'o',[[43,0],[43.45,1],[56.5,1],[56.9,0]]);
+const gone=box(s,980,440,840,'put back as it was<small>the agent recorded the price alone</small>','',57); 
+cap(40.2,45.6,'For this job, the agent is lent one file: the price.'); cap(45.8,48.8,'It says: finished. With both changes.'); cap(49,54.8,'Refused. And the answer names the file: refund.cho.'); cap(55,63.8,'It puts the refunds back. The price is recorded, with your request.');
+// door 2
+s=scene(64,78); step(s,'2','Can it let itself in?');
+box(s,100,240,1720,'the agent sends it to the shop’s main<small>refused: main takes proposals only</small>','bad',64.6); box(s,100,480,1720,'it proposes, and signs a yes with its own key<small>refused: its yes does not count</small>','bad',71);
+cap(64.2,70.6,'Now it tries to put the price in the shop by itself.'); cap(70.8,77.8,'So it asks. And it says yes to its own question.');
+// door 3
+s=scene(78,94); step(s,'3','The owner’s yes'); file(s,100,240,1100,'what would change: one line',d[0],d[1],78.6); box(s,1240,240,580,'signed<small>with the owner’s key</small>','good',84.4); box(s,100,560,1720,'the price is in the shop','good',88.4);
+cap(78.2,84,'The owner sees one line. Not a hundred.'); cap(84.2,88,'And signs it.'); cap(88.2,93.8,'The yes is for this exact change, and no other.');
+// back to the questions
+s=scene(94,112); step(s,'','Months later, one line of code'); 
+add(`<pre class="abs mono term" style="left:100px;top:220px;width:1720px;font-size:46px;padding:30px 44px">${esc(d[1])}</pre>`,s); show(s.lastChild,94.4,0);
+[['who wrote it',B[1].split(' ')[0],97],['what was asked','“'+B[2]+'”',100],['who let it in','owner',104]].forEach(([q,a,t],i)=>box(s,100,380+i*140,1720,`<div class="row"><span>${q}</span><b>${a}</b></div>`,i===2?'good':'',t));
+cap(94.2,99.8,'Ask the line itself.'); cap(100,103.8,'It remembers what you asked for, word by word.'); cap(104,111.8,'And whose signature let it in.');
+// the limit
+s=scene(112,124); step(s,'','What it rests on'); box(s,100,280,1720,'Keep the key away from the agent<small>and the shop’s own folder too: whoever can write there can change the rules</small>','',112.4);
+cap(112.2,117.4,'A signature is worth what its key is worth.'); cap(117.6,123.8,'It’s all in the repository, on your computer. No server.');
+ending('An agent can ask.<br>You let it in.',124); capsOff([[10,14.2],[124]]); DURATION=133; ready();
+</script></body></html>

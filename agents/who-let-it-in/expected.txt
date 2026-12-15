@@ -1,0 +1,137 @@
+# The code: github.com/alpibrusl/cancho-videos, agents/who-let-it-in/demo.sh
+# A shop. Its program has two files: the price, and the refunds
+$ cat src/price.cho src/refund.cho
+edition 9;
+
+pub fn price(cents: int) -> [] int {
+    return cents;
+}
+edition 9;
+
+pub fn refund(days: int, cents: int) -> [] int {
+    if days > 30 {
+        return 0;
+    }
+    return cents;
+}
+
+# The owner keeps it in cancho vcs, and makes a key
+$ cancho vcs init | jq .ok
+true
+
+$ cancho vcs record --all --author "owner <owner@shop.example>" --intent-prompt "the shop" | jq .ok
+true
+
+$ cancho vcs keys new owner > key.json; mv key.json ..
+
+# One rule: main, the program the shop runs, moves only with a yes signed with that key
+$ cancho vcs proposal require main --approver $(jq -r .key ../key.json) | jq .ok
+true
+
+
+# The agent works in a folder of its own, on a copy
+$ cancho vcs init | jq .ok
+true
+
+$ cancho vcs pull ../shop main | jq .ok; cancho vcs restore . | jq .ok
+true
+true
+
+# The owner asks: ten per cent off everything. The agent does it, and a bit more
+$ sed "s/cents;/cents - cents \/ 10;/" ../shop/src/price.cho > src/price.cho
+
+$ sed "s/30/90/" ../shop/src/refund.cho > src/refund.cho
+
+$ diff -r ../shop/src src | grep "^[<>]"
+<     return cents;
+>     return cents - cents / 10;
+<     if days > 30 {
+>     if days > 90 {
+
+# Refunds for 90 days. Nobody asked for that. It says: finished
+$ cat ../record.sh
+# record.sh: when the agent says "finished", the program that runs it does this
+cancho vcs record --all --author 'agent <agent@shop.example>' \
+    --grant src/price.cho \
+    --intent-prompt 'ten per cent off everything'
+
+# The grant: the price, and no other file
+$ sh ../record.sh > ../said.json
+exit 1
+
+$ jq -r ".refused | .tag, .path" ../said.json
+path-not-granted
+src/refund.cho
+
+$ cancho vcs restore src/refund.cho | jq -c .restored
+[{"path":"src/refund.cho","was":"modified"}]
+
+$ sh ../record.sh > ../said.json; jq -c .touched ../said.json
+["src/price.cho"]
+
+# Now only the price. Can the agent put it in the shop itself?
+$ cancho vcs push ../shop main > ../said.json
+exit 1
+
+$ jq -r .refused.tag ../said.json
+proposal-required
+
+# In its own folder, yes. In the shop, no. It can ask: a branch, and a proposal
+$ cancho vcs branch create sale | jq .ok; cancho vcs push ../shop sale | jq .ok
+true
+true
+
+$ cancho vcs proposal open --target main --head sale | jq -r .id > ../id
+
+# The agent has a key too, and signs a yes of its own
+$ cancho vcs keys new agent | jq .ok
+true
+
+$ cancho vcs proposal decide $(cat ../id) --decision accepted --key agent | jq .ok
+true
+
+$ cancho vcs proposal merge $(cat ../id) > ../said.json
+exit 1
+
+$ jq -r .refused.tag ../said.json
+proposal-not-accepted
+
+
+# The owner reads what would change, and signs
+$ cancho vcs diff main sale | jq -j ".files[].hunks[].lines[] | select(.op != \" \") | .op + .text"
+-    return cents;
++    return cents - cents / 10;
+
+$ cancho vcs proposal decide $(cat ../id) --decision accepted --key owner | jq .ok
+true
+
+$ cancho vcs proposal merge $(cat ../id) | jq .ok
+true
+
+$ cancho vcs restore src/price.cho | jq .ok; cat src/price.cho
+true
+edition 9;
+
+pub fn price(cents: int) -> [] int {
+    return cents - cents / 10;
+}
+
+
+# Months later, somebody reads line 4. Who wrote this, and why?
+$ cancho vcs blame src/price.cho | jq -r ".lines[3] | .text, .author, .intent.prompt"
+    return cents - cents / 10;
+agent <agent@shop.example>
+ten per cent off everything
+
+# And who let it in?
+$ cancho vcs proposal show $(cat ../id) | jq -r ".state, .decisions[0].key" > ../yes; head -n 1 ../yes
+merged
+
+$ cancho vcs keys list | jq -r ".trusted[] | .key + \" \" + .name" | grep -F "$(tail -n 1 ../yes)" | cut -d " " -f 2
+owner
+
+# Has anybody changed a record since? All of them are checked again, with the signatures
+$ cancho vcs verify | jq .sound
+true
+
+

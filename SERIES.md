@@ -43,14 +43,15 @@ Each entry is two videos of the same commands: a short one for people, and the t
 | 4 | A swarm of agents, one shop | story | | planned |
 | 5 | Ask a table a question: cancho-table | quick start | | planned |
 
-## 4. Agents at work: cancho-tools, cancho-code, cancho-agent, cancho-token
+## 4. Agents at work: cancho-tools, cancho-code, cancho-agent, cancho-token, cancho vcs
 
 | # | Video | Kind | Beside | State |
 |---|---|---|---|---|
 | 1 | [Twenty agents, one file](agents/one-file) Every agent says "done", and the file has one name | story, side by side | `cp` and `sed` | made |
-| 2 | Give your agent safer file tools | quick start | | planned |
-| 3 | An agent writes a cancho program | story | | planned |
-| 4 | A token that says what its holder may do | how to | API keys | planned |
+| 2 | [Who let this in?](agents/who-let-it-in) One change, from the request to the owner's signature, with cancho vcs | story | | made |
+| 3 | Give your agent safer file tools | quick start | | planned |
+| 4 | An agent writes a cancho program | story | | planned |
+| 5 | A token that says what its holder may do | how to | API keys | planned |
 
 ## 5. Services: cancho-web, cancho-gateway, cancho-cache, cancho-mqtt, cancho-hooks
 
